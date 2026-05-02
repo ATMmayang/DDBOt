@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { getAppId, getSocketURL } from '@/components/shared';
+import { getAppId, getSocketURL, standalone_routes } from '@/components/shared';
 import './ai-trading-bot.scss';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -494,6 +494,30 @@ const AITradingBot: React.FC = () => {
                     </div>
                 </div>
             </div>
+
+            {/* ── Not-logged-in gate ─────────────────────────────── */}
+            {!localStorage.getItem('authToken') && (
+                <div className='aibot__login-gate'>
+                    <div className='aibot__login-gate-inner'>
+                        <div className='aibot__login-gate-icon'>
+                            <svg viewBox='0 0 24 24' fill='none' width='28' height='28'>
+                                <path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z' stroke='currentColor' strokeWidth='1.5' strokeLinejoin='round'/>
+                                <path d='M9 12l2 2 4-4' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round'/>
+                            </svg>
+                        </div>
+                        <div className='aibot__login-gate-text'>
+                            <strong>Connect your Deriv account to start trading</strong>
+                            <span>Authorize access with Read, Trade, Trading Information &amp; Payments scopes — both Demo and Real accounts will be available.</span>
+                        </div>
+                        <a className='aibot__login-gate-btn' href={standalone_routes.connect_account}>
+                            <svg viewBox='0 0 24 24' fill='none' width='15' height='15'>
+                                <path d='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round'/>
+                            </svg>
+                            Connect with Deriv
+                        </a>
+                    </div>
+                </div>
+            )}
 
             {authError && (
                 <div className='aibot__auth-error'>

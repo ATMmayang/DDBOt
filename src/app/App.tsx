@@ -19,6 +19,7 @@ const AppRoot = lazy(() => import('./app-root'));
 const FreeBots = lazy(() => import('../pages/free-bots'));
 const AnalysisTool = lazy(() => import('../pages/analysis-tool'));
 const AITradingBot = lazy(() => import('../pages/ai-trading-bot'));
+const ConnectAccount = lazy(() => import('../pages/connect-account'));
 
 const { TRANSLATIONS_CDN_URL, R2_PROJECT_NAME, CROWDIN_BRANCH_NAME } = process.env;
 const i18nInstance = initializeI18n({
@@ -61,6 +62,7 @@ const router = createBrowserRouter(
             <Route path='free-bots' element={<FreeBots />} />
             <Route path='analysis-tool' element={<AnalysisTool />} />
             <Route path='ai-trading-bot' element={<AITradingBot />} />
+            <Route path='connect-account' element={<ConnectAccount />} />
         </Route>
     )
 );

@@ -78,6 +78,79 @@
         .aibot__status-badge--running & { animation: aibot-blink 0.8s ease-in-out infinite; }
     }
 
+    // ── Login gate ─────────────────────────────────────────────────────────
+    &__login-gate {
+        padding: 10px 28px 0;
+    }
+
+    &__login-gate-inner {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 14px 18px;
+        background: linear-gradient(135deg, rgba(99,179,237,0.06) 0%, rgba(72,187,120,0.04) 100%);
+        border: 1px solid rgba(99,179,237,0.22);
+        border-radius: 12px;
+        flex-wrap: wrap;
+
+        @media (max-width: 700px) { flex-direction: column; align-items: flex-start; }
+    }
+
+    &__login-gate-icon {
+        width: 48px;
+        height: 48px;
+        background: rgba(99,179,237,0.1);
+        border: 1px solid rgba(99,179,237,0.2);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #63b3ed;
+        flex-shrink: 0;
+    }
+
+    &__login-gate-text {
+        flex: 1;
+        min-width: 200px;
+
+        strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #e2e8f0;
+            margin-bottom: 3px;
+        }
+
+        span {
+            font-size: 11px;
+            color: #4a5568;
+            line-height: 1.5;
+        }
+    }
+
+    &__login-gate-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 16px;
+        background: linear-gradient(135deg, #c0392b 0%, #ff444f 100%);
+        border: none;
+        border-radius: 9px;
+        color: white;
+        font-size: 12px;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.18s;
+        white-space: nowrap;
+        flex-shrink: 0;
+
+        &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(255,68,79,0.35);
+        }
+    }
+
     &__auth-error {
         display: flex;
         align-items: center;

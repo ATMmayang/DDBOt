@@ -176,5 +176,8 @@ export const generateOAuthURL = () => {
             }
         }
     }
+    // Append required scopes for Read, Trade, Trading Information, and Payments
+    original_url.searchParams.set('scope', 'read,trade,trading_information,payments');
+
     return original_url.toString() || oauth_url;
 };
