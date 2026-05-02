@@ -1,0 +1,606 @@
+<xml xmlns="https://developers.google.com/blockly/xml" is_dbot="true" collection="false">
+
+  <variables>
+    <variable id="v_stake"       type="" islocal="false" iscloud="false">Stake</variable>
+    <variable id="v_base_stake"  type="" islocal="false" iscloud="false">Base Stake</variable>
+    <variable id="v_tp"          type="" islocal="false" iscloud="false">Take Profit</variable>
+    <variable id="v_sl"          type="" islocal="false" iscloud="false">Stop Loss</variable>
+    <variable id="v_period"      type="" islocal="false" iscloud="false">Stats Period</variable>
+    <variable id="v_even_cnt"    type="" islocal="false" iscloud="false">Even Count</variable>
+    <variable id="v_odd_cnt"     type="" islocal="false" iscloud="false">Odd Count</variable>
+    <variable id="v_over4_cnt"   type="" islocal="false" iscloud="false">Over4 Count</variable>
+    <variable id="v_even_pct"    type="" islocal="false" iscloud="false">Even Pct</variable>
+    <variable id="v_odd_pct"     type="" islocal="false" iscloud="false">Odd Pct</variable>
+    <variable id="v_over4_pct"   type="" islocal="false" iscloud="false">Over4 Pct</variable>
+    <variable id="v_even_score"  type="" islocal="false" iscloud="false">Even Score</variable>
+    <variable id="v_odd_score"   type="" islocal="false" iscloud="false">Odd Score</variable>
+    <variable id="v_i"           type="" islocal="false" iscloud="false">i</variable>
+    <variable id="v_ld_list"     type="" islocal="false" iscloud="false">LD List</variable>
+    <variable id="v_text"        type="" islocal="false" iscloud="false">text</variable>
+  </variables>
+
+  <!-- ═══════════════════════════════════════════════════
+       TRADE DEFINITION
+  ══════════════════════════════════════════════════════ -->
+  <block type="trade_definition" id="b_trade_def" deletable="false" x="0" y="60">
+    <statement name="TRADE_OPTIONS">
+      <block type="trade_definition_market" id="b_market" deletable="false" movable="false">
+        <field name="MARKET_LIST">synthetic_index</field>
+        <field name="SUBMARKET_LIST">random_index</field>
+        <field name="SYMBOL_LIST">R_100</field>
+        <next>
+          <block type="trade_definition_tradetype" id="b_tradetype" deletable="false" movable="false">
+            <field name="TRADETYPECAT_LIST">digits</field>
+            <field name="TRADETYPE_LIST">evenodd</field>
+            <next>
+              <block type="trade_definition_contracttype" id="b_ctype" deletable="false" movable="false">
+                <field name="TYPE_LIST">both</field>
+                <next>
+                  <block type="trade_definition_candleinterval" id="b_candle" deletable="false" movable="false">
+                    <field name="CANDLEINTERVAL_LIST">60</field>
+                    <next>
+                      <block type="trade_definition_restartbuysell" id="b_restart" deletable="false" movable="false">
+                        <field name="TIME_MACHINE_ENABLED">FALSE</field>
+                        <next>
+                          <block type="trade_definition_restartonerror" id="b_restarterr" deletable="false" movable="false">
+                            <field name="RESTARTONERROR">TRUE</field>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+
+    <!-- INITIALIZATION -->
+    <statement name="INITIALIZATION">
+      <block type="variables_set" id="b_init_stake">
+        <field name="VAR" id="v_stake">Stake</field>
+        <value name="VALUE">
+          <block type="math_number" id="b_stake_num"><field name="NUM">1</field></block>
+        </value>
+        <next>
+          <block type="variables_set" id="b_init_base">
+            <field name="VAR" id="v_base_stake">Base Stake</field>
+            <value name="VALUE">
+              <block type="math_number" id="b_base_num"><field name="NUM">1</field></block>
+            </value>
+            <next>
+              <block type="variables_set" id="b_init_tp">
+                <field name="VAR" id="v_tp">Take Profit</field>
+                <value name="VALUE">
+                  <block type="math_number" id="b_tp_num"><field name="NUM">10</field></block>
+                </value>
+                <next>
+                  <block type="variables_set" id="b_init_sl">
+                    <field name="VAR" id="v_sl">Stop Loss</field>
+                    <value name="VALUE">
+                      <block type="math_number" id="b_sl_num"><field name="NUM">20</field></block>
+                    </value>
+                    <next>
+                      <block type="variables_set" id="b_init_period">
+                        <field name="VAR" id="v_period">Stats Period</field>
+                        <value name="VALUE">
+                          <block type="math_number" id="b_period_num"><field name="NUM">20</field></block>
+                        </value>
+                        <next>
+                          <block type="notify" id="b_notify_start">
+                            <field name="NOTIFICATION_TYPE">success</field>
+                            <field name="NOTIFICATION_SOUND">silent</field>
+                            <value name="MESSAGE">
+                              <shadow type="text" id="b_ns_shadow"><field name="TEXT">abc</field></shadow>
+                              <block type="text" id="b_start_text">
+                                <field name="TEXT">AI Even/Odd + Over/Under Bot started! Analyzing market every tick...</field>
+                              </block>
+                            </value>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+
+    <!-- TRADE OPTIONS (stake + duration) -->
+    <statement name="SUBMARKET">
+      <block type="trade_definition_tradeoptions" id="b_tradeopts">
+        <mutation has_first_barrier="false" has_second_barrier="false" has_prediction="false"></mutation>
+        <field name="DURATIONTYPE_LIST">t</field>
+        <value name="DURATION">
+          <shadow type="math_number" id="b_dur_shadow"><field name="NUM">1</field></shadow>
+        </value>
+        <value name="AMOUNT">
+          <shadow type="math_number" id="b_amt_shadow"><field name="NUM">1</field></shadow>
+          <block type="variables_get" id="b_stake_get_amt">
+            <field name="VAR" id="v_stake">Stake</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+
+  <!-- ═══════════════════════════════════════════════════
+       AFTER PURCHASE  — Risk Management
+  ══════════════════════════════════════════════════════ -->
+  <block type="after_purchase" id="b_after_purchase" x="960" y="60">
+    <statement name="AFTERPURCHASE_STACK">
+      <block type="controls_if" id="b_risk_check">
+        <mutation elseif="1" else="1"></mutation>
+
+        <!-- IF total_profit > Take Profit → stop -->
+        <value name="IF0">
+          <block type="logic_compare" id="b_tp_cmp">
+            <field name="OP">GT</field>
+            <value name="A">
+              <block type="total_profit" id="b_tp_profit1"></block>
+            </value>
+            <value name="B">
+              <block type="variables_get" id="b_tp_get1">
+                <field name="VAR" id="v_tp">Take Profit</field>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="notify" id="b_tp_notify">
+            <field name="NOTIFICATION_TYPE">success</field>
+            <field name="NOTIFICATION_SOUND">silent</field>
+            <value name="MESSAGE">
+              <shadow type="text" id="b_tp_msg_sh">
+                <field name="TEXT">Take Profit Reached! Bot Stopped. Great job!</field>
+              </shadow>
+            </value>
+          </block>
+        </statement>
+
+        <!-- ELSEIF total_profit <= -Stop Loss → stop -->
+        <value name="IF1">
+          <block type="logic_compare" id="b_sl_cmp">
+            <field name="OP">LTE</field>
+            <value name="A">
+              <block type="total_profit" id="b_sl_profit2"></block>
+            </value>
+            <value name="B">
+              <block type="math_single" id="b_sl_neg">
+                <field name="OP">NEG</field>
+                <value name="NUM">
+                  <shadow type="math_number" id="b_sl_neg_sh"><field name="NUM">9</field></shadow>
+                  <block type="variables_get" id="b_sl_get1">
+                    <field name="VAR" id="v_sl">Stop Loss</field>
+                  </block>
+                </value>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO1">
+          <block type="notify" id="b_sl_notify">
+            <field name="NOTIFICATION_TYPE">error</field>
+            <field name="NOTIFICATION_SOUND">silent</field>
+            <value name="MESSAGE">
+              <shadow type="text" id="b_sl_msg_sh">
+                <field name="TEXT">Stop Loss Hit! Bot Stopped. Manage risk.</field>
+              </shadow>
+            </value>
+          </block>
+        </statement>
+
+        <!-- ELSE: check win or loss then trade again -->
+        <statement name="ELSE">
+          <block type="controls_if" id="b_win_loss_check">
+            <mutation else="1"></mutation>
+            <!-- IF win: reset stake, trade again -->
+            <value name="IF0">
+              <block type="contract_check_result" id="b_win_result">
+                <field name="CHECK_RESULT">win</field>
+              </block>
+            </value>
+            <statement name="DO0">
+              <block type="variables_set" id="b_reset_stake_win">
+                <field name="VAR" id="v_stake">Stake</field>
+                <value name="VALUE">
+                  <block type="variables_get" id="b_base_stake_win_get">
+                    <field name="VAR" id="v_base_stake">Base Stake</field>
+                  </block>
+                </value>
+                <next>
+                  <block type="trade_again" id="b_trade_again_win"></block>
+                </next>
+              </block>
+            </statement>
+            <!-- ELSE loss: trade again (re-analysis runs on next tick) -->
+            <statement name="ELSE">
+              <block type="trade_again" id="b_trade_again_loss"></block>
+            </statement>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+
+  <!-- ═══════════════════════════════════════════════════
+       TICK ANALYSIS  — called every tick
+  ══════════════════════════════════════════════════════ -->
+  <block type="tick_analysis" id="b_tick_analysis" x="4" y="560">
+    <statement name="TICKANALYSIS_STACK">
+      <block type="procedures_callnoreturn" id="b_call_analyze">
+        <mutation name="AI Analyze Market">
+          <arg name="LD List"></arg>
+          <arg name="Stats Period"></arg>
+        </mutation>
+        <value name="ARG0">
+          <block type="lastDigitList" id="b_last_digit_list_call"></block>
+        </value>
+        <value name="ARG1">
+          <block type="variables_get" id="b_period_tick_get">
+            <field name="VAR" id="v_period">Stats Period</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+
+  <!-- ═══════════════════════════════════════════════════
+       BEFORE PURCHASE  — decide EVEN or ODD
+  ══════════════════════════════════════════════════════ -->
+  <block type="before_purchase" id="b_before_purchase" deletable="false" x="0" y="900">
+    <statement name="BEFOREPURCHASE_STACK">
+      <block type="controls_if" id="b_buy_decision">
+        <mutation elseif="1"></mutation>
+        <!-- IF Even Score >= Odd Score → BUY EVEN -->
+        <value name="IF0">
+          <block type="logic_compare" id="b_even_wins_cmp">
+            <field name="OP">GTE</field>
+            <value name="A">
+              <block type="variables_get" id="b_even_score_bp">
+                <field name="VAR" id="v_even_score">Even Score</field>
+              </block>
+            </value>
+            <value name="B">
+              <block type="variables_get" id="b_odd_score_bp">
+                <field name="VAR" id="v_odd_score">Odd Score</field>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO0">
+          <block type="apollo_purchase" id="b_buy_even">
+            <field name="PURCHASE_LIST">DIGITEVEN</field>
+          </block>
+        </statement>
+        <!-- ELSEIF Odd Score > Even Score → BUY ODD -->
+        <value name="IF1">
+          <block type="logic_compare" id="b_odd_wins_cmp">
+            <field name="OP">GT</field>
+            <value name="A">
+              <block type="variables_get" id="b_odd_score_bp2">
+                <field name="VAR" id="v_odd_score">Odd Score</field>
+              </block>
+            </value>
+            <value name="B">
+              <block type="variables_get" id="b_even_score_bp2">
+                <field name="VAR" id="v_even_score">Even Score</field>
+              </block>
+            </value>
+          </block>
+        </value>
+        <statement name="DO1">
+          <block type="apollo_purchase" id="b_buy_odd">
+            <field name="PURCHASE_LIST">DIGITODD</field>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+
+  <!-- ═══════════════════════════════════════════════════
+       PROCEDURE: AI Analyze Market
+       — Combines Even/Odd % + Over4/Under5 %
+       — Even Score  = Even%  + Under5%   (both lean even/low)
+       — Odd Score   = Odd%   + Over4%    (both lean odd/high)
+  ══════════════════════════════════════════════════════ -->
+  <block type="procedures_defnoreturn" id="b_proc_analyze" collapsed="false" x="0" y="1180">
+    <mutation>
+      <arg name="LD List"      varid="v_ld_list"></arg>
+      <arg name="Stats Period" varid="v_period"></arg>
+    </mutation>
+    <field name="NAME">AI Analyze Market</field>
+    <comment pinned="false" h="120" w="280">Analyzes last N ticks. Combines Even/Odd frequency with Over4/Under5 frequency into a dual-signal score. Runs on every tick.</comment>
+    <statement name="STACK">
+
+      <!-- Reset Even Count = 0 -->
+      <block type="variables_set" id="b_rst_even">
+        <field name="VAR" id="v_even_cnt">Even Count</field>
+        <value name="VALUE">
+          <block type="math_number" id="b_rst_even_n"><field name="NUM">0</field></block>
+        </value>
+        <next>
+
+          <!-- Reset Odd Count = 0 -->
+          <block type="variables_set" id="b_rst_odd">
+            <field name="VAR" id="v_odd_cnt">Odd Count</field>
+            <value name="VALUE">
+              <block type="math_number" id="b_rst_odd_n"><field name="NUM">0</field></block>
+            </value>
+            <next>
+
+              <!-- Reset Over4 Count = 0 -->
+              <block type="variables_set" id="b_rst_over4">
+                <field name="VAR" id="v_over4_cnt">Over4 Count</field>
+                <value name="VALUE">
+                  <block type="math_number" id="b_rst_o4_n"><field name="NUM">0</field></block>
+                </value>
+                <next>
+
+                  <!-- FOR i = 1 to Stats Period (single combined loop) -->
+                  <block type="controls_for" id="b_main_loop">
+                    <field name="VAR" id="v_i">i</field>
+                    <value name="FROM">
+                      <block type="math_number" id="b_loop_from"><field name="NUM">1</field></block>
+                    </value>
+                    <value name="TO">
+                      <block type="variables_get" id="b_loop_to">
+                        <field name="VAR" id="v_period">Stats Period</field>
+                      </block>
+                    </value>
+                    <value name="BY">
+                      <block type="math_number" id="b_loop_by"><field name="NUM">1</field></block>
+                    </value>
+                    <statement name="DO">
+                      <!-- Check 1: Even or Odd -->
+                      <block type="controls_if" id="b_even_odd_if">
+                        <mutation else="1"></mutation>
+                        <value name="IF0">
+                          <block type="math_number_property" id="b_is_even_prop">
+                            <mutation divisor_input="false"></mutation>
+                            <field name="PROPERTY">EVEN</field>
+                            <value name="NUMBER_TO_CHECK">
+                              <shadow type="math_number" id="b_eo_shadow"><field name="NUM">0</field></shadow>
+                              <block type="lists_getIndex" id="b_get_digit_eo">
+                                <mutation statement="false" at="true"></mutation>
+                                <field name="MODE">GET</field>
+                                <field name="WHERE">FROM_END</field>
+                                <value name="VALUE">
+                                  <block type="variables_get" id="b_ldlist_eo">
+                                    <field name="VAR" id="v_ld_list">LD List</field>
+                                  </block>
+                                </value>
+                                <value name="AT">
+                                  <block type="variables_get" id="b_i_eo">
+                                    <field name="VAR" id="v_i">i</field>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                        <statement name="DO0">
+                          <!-- Even → Even Count++ -->
+                          <block type="math_change" id="b_inc_even">
+                            <field name="VAR" id="v_even_cnt">Even Count</field>
+                            <value name="DELTA">
+                              <shadow type="math_number" id="b_even_d"><field name="NUM">1</field></shadow>
+                            </value>
+                          </block>
+                        </statement>
+                        <statement name="ELSE">
+                          <!-- Odd → Odd Count++ -->
+                          <block type="math_change" id="b_inc_odd">
+                            <field name="VAR" id="v_odd_cnt">Odd Count</field>
+                            <value name="DELTA">
+                              <shadow type="math_number" id="b_odd_d"><field name="NUM">1</field></shadow>
+                            </value>
+                          </block>
+                        </statement>
+                        <next>
+                          <!-- Check 2: Over 4 (digit > 4) -->
+                          <block type="controls_if" id="b_over4_if">
+                            <value name="IF0">
+                              <block type="logic_compare" id="b_over4_cmp">
+                                <field name="OP">GT</field>
+                                <value name="A">
+                                  <block type="lists_getIndex" id="b_get_digit_ou">
+                                    <mutation statement="false" at="true"></mutation>
+                                    <field name="MODE">GET</field>
+                                    <field name="WHERE">FROM_END</field>
+                                    <value name="VALUE">
+                                      <block type="variables_get" id="b_ldlist_ou">
+                                        <field name="VAR" id="v_ld_list">LD List</field>
+                                      </block>
+                                    </value>
+                                    <value name="AT">
+                                      <block type="variables_get" id="b_i_ou">
+                                        <field name="VAR" id="v_i">i</field>
+                                      </block>
+                                    </value>
+                                  </block>
+                                </value>
+                                <value name="B">
+                                  <block type="math_number" id="b_barrier4"><field name="NUM">4</field></block>
+                                </value>
+                              </block>
+                            </value>
+                            <statement name="DO0">
+                              <!-- digit > 4 → Over4 Count++ -->
+                              <block type="math_change" id="b_inc_over4">
+                                <field name="VAR" id="v_over4_cnt">Over4 Count</field>
+                                <value name="DELTA">
+                                  <shadow type="math_number" id="b_o4_d"><field name="NUM">1</field></shadow>
+                                </value>
+                              </block>
+                            </statement>
+                          </block>
+                        </next>
+                      </block>
+                    </statement>
+
+                    <!-- After loop: compute percentages and scores -->
+                    <next>
+
+                      <!-- Even Pct = (Even Count * 100) / Stats Period -->
+                      <block type="variables_set" id="b_set_even_pct">
+                        <field name="VAR" id="v_even_pct">Even Pct</field>
+                        <value name="VALUE">
+                          <block type="math_arithmetic" id="b_even_pct_div">
+                            <field name="OP">DIVIDE</field>
+                            <value name="A">
+                              <shadow type="math_number" id="b_epd_a_sh"><field name="NUM">1</field></shadow>
+                              <block type="math_arithmetic" id="b_even_cnt_mul">
+                                <field name="OP">MULTIPLY</field>
+                                <value name="A">
+                                  <shadow type="math_number" id="b_ecm_a_sh"><field name="NUM">1</field></shadow>
+                                  <block type="variables_get" id="b_even_cnt_g">
+                                    <field name="VAR" id="v_even_cnt">Even Count</field>
+                                  </block>
+                                </value>
+                                <value name="B">
+                                  <shadow type="math_number" id="b_ecm_b_sh"><field name="NUM">100</field></shadow>
+                                </value>
+                              </block>
+                            </value>
+                            <value name="B">
+                              <shadow type="math_number" id="b_epd_b_sh"><field name="NUM">100</field></shadow>
+                              <block type="variables_get" id="b_period_ep">
+                                <field name="VAR" id="v_period">Stats Period</field>
+                              </block>
+                            </value>
+                          </block>
+                        </value>
+                        <next>
+
+                          <!-- Odd Pct = 100 - Even Pct -->
+                          <block type="variables_set" id="b_set_odd_pct">
+                            <field name="VAR" id="v_odd_pct">Odd Pct</field>
+                            <value name="VALUE">
+                              <block type="math_arithmetic" id="b_odd_pct_sub">
+                                <field name="OP">MINUS</field>
+                                <value name="A">
+                                  <shadow type="math_number" id="b_ops_a_sh"><field name="NUM">100</field></shadow>
+                                </value>
+                                <value name="B">
+                                  <shadow type="math_number" id="b_ops_b_sh"><field name="NUM">1</field></shadow>
+                                  <block type="variables_get" id="b_even_pct_g2">
+                                    <field name="VAR" id="v_even_pct">Even Pct</field>
+                                  </block>
+                                </value>
+                              </block>
+                            </value>
+                            <next>
+
+                              <!-- Over4 Pct = (Over4 Count * 100) / Stats Period -->
+                              <block type="variables_set" id="b_set_over4_pct">
+                                <field name="VAR" id="v_over4_pct">Over4 Pct</field>
+                                <value name="VALUE">
+                                  <block type="math_arithmetic" id="b_o4_pct_div">
+                                    <field name="OP">DIVIDE</field>
+                                    <value name="A">
+                                      <shadow type="math_number" id="b_o4d_a_sh"><field name="NUM">1</field></shadow>
+                                      <block type="math_arithmetic" id="b_o4_cnt_mul">
+                                        <field name="OP">MULTIPLY</field>
+                                        <value name="A">
+                                          <shadow type="math_number" id="b_o4m_a_sh"><field name="NUM">1</field></shadow>
+                                          <block type="variables_get" id="b_over4_cnt_g">
+                                            <field name="VAR" id="v_over4_cnt">Over4 Count</field>
+                                          </block>
+                                        </value>
+                                        <value name="B">
+                                          <shadow type="math_number" id="b_o4m_b_sh"><field name="NUM">100</field></shadow>
+                                        </value>
+                                      </block>
+                                    </value>
+                                    <value name="B">
+                                      <shadow type="math_number" id="b_o4d_b_sh"><field name="NUM">100</field></shadow>
+                                      <block type="variables_get" id="b_period_o4">
+                                        <field name="VAR" id="v_period">Stats Period</field>
+                                      </block>
+                                    </value>
+                                  </block>
+                                </value>
+                                <next>
+
+                                  <!-- Even Score = Even Pct + (100 - Over4 Pct)
+                                       (Even% + Under5% — both lean toward lower/even digits) -->
+                                  <block type="variables_set" id="b_set_even_score">
+                                    <field name="VAR" id="v_even_score">Even Score</field>
+                                    <value name="VALUE">
+                                      <block type="math_arithmetic" id="b_even_score_add">
+                                        <field name="OP">ADD</field>
+                                        <value name="A">
+                                          <shadow type="math_number" id="b_esa_a_sh"><field name="NUM">1</field></shadow>
+                                          <block type="variables_get" id="b_even_pct_sc">
+                                            <field name="VAR" id="v_even_pct">Even Pct</field>
+                                          </block>
+                                        </value>
+                                        <value name="B">
+                                          <shadow type="math_number" id="b_esa_b_sh"><field name="NUM">1</field></shadow>
+                                          <block type="math_arithmetic" id="b_under5_sub">
+                                            <field name="OP">MINUS</field>
+                                            <value name="A">
+                                              <shadow type="math_number" id="b_u5s_a_sh"><field name="NUM">100</field></shadow>
+                                            </value>
+                                            <value name="B">
+                                              <shadow type="math_number" id="b_u5s_b_sh"><field name="NUM">1</field></shadow>
+                                              <block type="variables_get" id="b_o4_pct_sc">
+                                                <field name="VAR" id="v_over4_pct">Over4 Pct</field>
+                                              </block>
+                                            </value>
+                                          </block>
+                                        </value>
+                                      </block>
+                                    </value>
+                                    <next>
+
+                                      <!-- Odd Score = Odd Pct + Over4 Pct
+                                           (Odd% + Over4% — both lean toward higher/odd digits) -->
+                                      <block type="variables_set" id="b_set_odd_score">
+                                        <field name="VAR" id="v_odd_score">Odd Score</field>
+                                        <value name="VALUE">
+                                          <block type="math_arithmetic" id="b_odd_score_add">
+                                            <field name="OP">ADD</field>
+                                            <value name="A">
+                                              <shadow type="math_number" id="b_osa_a_sh"><field name="NUM">1</field></shadow>
+                                              <block type="variables_get" id="b_odd_pct_sc">
+                                                <field name="VAR" id="v_odd_pct">Odd Pct</field>
+                                              </block>
+                                            </value>
+                                            <value name="B">
+                                              <shadow type="math_number" id="b_osa_b_sh"><field name="NUM">1</field></shadow>
+                                              <block type="variables_get" id="b_o4_pct_sc2">
+                                                <field name="VAR" id="v_over4_pct">Over4 Pct</field>
+                                              </block>
+                                            </value>
+                                          </block>
+                                        </value>
+                                      </block>
+
+                                    </next>
+                                  </block>
+                                </next>
+                              </block>
+                            </next>
+                          </block>
+                        </next>
+                      </block>
+                    </next>
+                  </block>
+
+                </next>
+              </block>
+            </next>
+          </block>
+        </next>
+      </block>
+    </statement>
+  </block>
+
+</xml>

@@ -118,6 +118,14 @@ const BOTS: Bot[] = [
         category: 'Recovery',
         icon: '🔁',
     },
+    {
+        id: '14',
+        name: 'AI Even/Odd & Over/Under Auto Bot',
+        description: 'Automated AI bot that analyzes Even/Odd frequency and Over/Under (barrier 4) frequency from the last 20 ticks on every tick. Combines both signals into a dual confidence score, trades the highest-probability direction automatically, and re-analyzes after every run. Includes Take Profit and Stop Loss risk management.',
+        fileName: 'AI_EvenOdd_OverUnder_Auto_Bot.xml',
+        category: 'AI Trading',
+        icon: '🧠',
+    },
 ];
 
 const FreeBots = observer(() => {
