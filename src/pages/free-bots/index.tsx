@@ -110,10 +110,18 @@ const BOTS: Bot[] = [
         category: 'Even/Odd',
         icon: '🎲',
     },
+    {
+        id: '13',
+        name: 'Over 0 Recovery Over 4',
+        description: 'Digit Over strategy that trades Over 0 as the primary prediction. On a loss, it recovers using Over 4, applying a Martingale stake multiplier to recoup losses and return to profit.',
+        fileName: 'Over_0_Recovery_over_4_1777685836272.xml',
+        category: 'Recovery',
+        icon: '🔁',
+    },
 ];
 
 const FreeBots = observer(() => {
-    const { dashboard } = useStore();
+    const store = useStore();
     const [loadingBotId, setLoadingBotId] = useState<string | null>(null);
     const [selectedCategory, setSelectedCategory] = useState<string>('All');
 
@@ -144,7 +152,7 @@ const FreeBots = observer(() => {
                 showIncompatibleStrategyDialog: null,
             });
 
-            dashboard.setActiveTab(1);
+            store?.dashboard?.setActiveTab(1);
             window.location.hash = 'bot_builder';
             
         } catch (error) {
