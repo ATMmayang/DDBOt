@@ -164,6 +164,39 @@
         }
     }
 
+    // ── Tab bar ──────────────────────────────────────────────────────────────────
+    &__tabs {
+        display: flex;
+        gap: 0;
+        border-bottom: 1px solid rgba(99,179,237,0.08);
+        background: rgba(0,0,0,0.2);
+    }
+
+    &__tab {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 16px 8px;
+        border: none;
+        background: transparent;
+        color: #4a5568;
+        font-size: 11px;
+        font-weight: 700;
+        cursor: pointer;
+        border-bottom: 2px solid transparent;
+        transition: all 0.15s;
+        letter-spacing: 0.3px;
+        margin-bottom: -1px;
+
+        &:hover { color: #718096; }
+
+        &--active {
+            color: #63b3ed;
+            border-bottom-color: #63b3ed;
+            background: rgba(99,179,237,0.04);
+        }
+    }
+
     // ── Scrollable body ──────────────────────────────────────────────────────────
     &__body {
         max-height: 560px;
@@ -499,7 +532,6 @@
 
     &__sig-icon { font-size: 10px; opacity: 0.85; }
 
-    // Signal colors for table rows
     &__signal--green  { color: #68d391; }
     &__signal--red    { color: #fc8181; }
     &__signal--blue   { color: #63b3ed; }
@@ -575,6 +607,397 @@
             border-radius: 1px;
             transition: width 1s linear;
         }
+    }
+
+    // ── Analysis tab ─────────────────────────────────────────────────────────────
+    &__analysis { padding: 0 0 4px; }
+
+    &__ana-selector {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 12px 8px;
+        border-bottom: 1px solid rgba(255,255,255,0.03);
+    }
+
+    &__ana-selector-label {
+        font-size: 10px;
+        font-weight: 700;
+        color: #4a5568;
+        letter-spacing: 0.5px;
+        text-transform: uppercase;
+        white-space: nowrap;
+    }
+
+    &__ana-select {
+        flex: 1;
+        padding: 5px 24px 5px 8px;
+        background: rgba(255,255,255,0.04);
+        border: 1px solid rgba(99,179,237,0.18);
+        border-radius: 7px;
+        color: #a0aec0;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+        outline: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%234a5568' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 8px center;
+
+        option { background: #1a2744; color: #a0aec0; }
+        &:hover { border-color: rgba(99,179,237,0.4); }
+        &:focus { border-color: rgba(99,179,237,0.6); }
+    }
+
+    &__ana-tickcount {
+        font-size: 11px;
+        font-weight: 700;
+        color: #63b3ed;
+        white-space: nowrap;
+    }
+
+    &__ana-ticklabel {
+        font-size: 9px;
+        font-weight: 400;
+        color: #4a5568;
+    }
+
+    &__ana-loading {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        padding: 32px 24px;
+        color: #4a5568;
+        font-size: 12px;
+    }
+
+    &__ana-spinner {
+        width: 28px;
+        height: 28px;
+        border: 2px solid rgba(99,179,237,0.12);
+        border-top-color: #63b3ed;
+        border-radius: 50%;
+        animation: ais-spin 0.9s linear infinite;
+    }
+
+    // ── Analysis sections ─────────────────────────────────────────────────────
+    &__ana-section {
+        padding: 11px 12px;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        &--last { border-bottom: none; }
+    }
+
+    &__ana-section-title {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        color: #cbd5e0;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+        margin-bottom: 10px;
+    }
+
+    &__ana-section-icon { font-size: 13px; }
+
+    &__ana-section-sub {
+        font-size: 9px;
+        font-weight: 500;
+        color: #2d3748;
+        text-transform: none;
+        letter-spacing: 0;
+        margin-left: auto;
+    }
+
+    // ── Digit rank cards ──────────────────────────────────────────────────────
+    &__ana-ranks {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 5px;
+        margin-bottom: 10px;
+    }
+
+    &__ana-rank-card {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 7px 4px;
+        border-radius: 8px;
+        border: 1px solid transparent;
+
+        &--gold   { background: rgba(246,198,57,0.07);  border-color: rgba(246,198,57,0.22);  }
+        &--silver { background: rgba(160,174,192,0.07); border-color: rgba(160,174,192,0.2);  }
+        &--bronze { background: rgba(198,120,73,0.07);  border-color: rgba(198,120,73,0.2);   }
+        &--least  { background: rgba(245,101,101,0.06); border-color: rgba(245,101,101,0.2);  }
+    }
+
+    &__ana-rank-medal { font-size: 13px; line-height: 1; }
+
+    &__ana-rank-digit {
+        font-size: 22px;
+        font-weight: 900;
+        color: #e2e8f0;
+        line-height: 1.1;
+    }
+
+    &__ana-rank-count {
+        font-size: 10px;
+        font-weight: 700;
+        color: #a0aec0;
+    }
+
+    &__ana-rank-pct {
+        font-size: 9px;
+        color: #4a5568;
+        font-weight: 600;
+    }
+
+    // ── Digit frequency bar grid 0–9 ──────────────────────────────────────────
+    &__ana-digitgrid {
+        display: grid;
+        grid-template-columns: repeat(10, 1fr);
+        gap: 3px;
+        align-items: flex-end;
+        height: 64px;
+        margin-bottom: 4px;
+    }
+
+    &__ana-dbar {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        height: 100%;
+        gap: 2px;
+    }
+
+    &__ana-dbar-track {
+        flex: 1;
+        width: 100%;
+        background: rgba(255,255,255,0.04);
+        border-radius: 3px 3px 0 0;
+        display: flex;
+        align-items: flex-end;
+        overflow: hidden;
+    }
+
+    &__ana-dbar-fill {
+        width: 100%;
+        background: rgba(99,179,237,0.25);
+        border-radius: 3px 3px 0 0;
+        transition: height 0.35s ease;
+        min-height: 2px;
+    }
+
+    &__ana-dbar--top &__ana-dbar-fill {
+        background: linear-gradient(180deg, #f6c63a 0%, #ed8936 100%);
+        box-shadow: 0 0 8px rgba(246,198,57,0.4);
+    }
+
+    &__ana-dbar--least &__ana-dbar-fill {
+        background: rgba(245,101,101,0.35);
+    }
+
+    &__ana-dbar-count {
+        font-size: 8px;
+        font-weight: 700;
+        color: #4a5568;
+        line-height: 1;
+    }
+
+    &__ana-dbar--top   &__ana-dbar-count { color: #f6c63a; }
+    &__ana-dbar--least &__ana-dbar-count { color: #fc8181; }
+
+    &__ana-dbar-label {
+        font-size: 9px;
+        font-weight: 700;
+        color: #2d3748;
+        line-height: 1;
+    }
+
+    &__ana-dbar--top   &__ana-dbar-label { color: #f6c63a; }
+    &__ana-dbar--least &__ana-dbar-label { color: #fc8181; }
+
+    &__ana-lastdigit {
+        font-size: 10px;
+        color: #4a5568;
+        text-align: center;
+        margin-top: 4px;
+        strong { color: #63b3ed; }
+    }
+
+    // ── Even / Odd bars ───────────────────────────────────────────────────────
+    &__ana-eo-bars {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        margin-bottom: 10px;
+    }
+
+    &__ana-eo-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    &__ana-eo-lbl {
+        width: 34px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        &--even { color: #63b3ed; }
+        &--odd  { color: #b794f4; }
+    }
+
+    &__ana-eo-track {
+        flex: 1;
+        height: 8px;
+        background: rgba(255,255,255,0.04);
+        border-radius: 4px;
+        overflow: hidden;
+    }
+
+    &__ana-eo-fill {
+        height: 100%;
+        border-radius: 4px;
+        transition: width 0.4s ease;
+        &--even { background: linear-gradient(90deg, rgba(99,179,237,0.4), rgba(99,179,237,0.85)); }
+        &--odd  { background: linear-gradient(90deg, rgba(183,148,244,0.4), rgba(183,148,244,0.85)); }
+    }
+
+    &__ana-eo-val {
+        font-size: 11px;
+        font-weight: 700;
+        color: #a0aec0;
+        min-width: 52px;
+        text-align: right;
+        em { font-style: normal; font-size: 10px; color: #4a5568; margin-left: 3px; }
+    }
+
+    // ── Recommendation box ────────────────────────────────────────────────────
+    &__ana-recommendation {
+        border-radius: 9px;
+        padding: 9px 12px;
+        border: 1px solid transparent;
+        &--green  { background: rgba(72,187,120,0.07);  border-color: rgba(72,187,120,0.25);  }
+        &--red    { background: rgba(245,101,101,0.07); border-color: rgba(245,101,101,0.25); }
+        &--blue   { background: rgba(99,179,237,0.07);  border-color: rgba(99,179,237,0.25);  }
+        &--purple { background: rgba(183,148,244,0.07); border-color: rgba(183,148,244,0.25); }
+    }
+
+    &__ana-rec-label {
+        font-size: 8px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        color: #4a5568;
+        text-transform: uppercase;
+        margin-bottom: 3px;
+    }
+
+    &__ana-rec-value {
+        font-size: 16px;
+        font-weight: 900;
+        color: #e2e8f0;
+        letter-spacing: 0.3px;
+        margin-bottom: 3px;
+    }
+
+    &__ana-rec-sub {
+        font-size: 10px;
+        color: #718096;
+        line-height: 1.4;
+    }
+
+    // ── Over / Under table ────────────────────────────────────────────────────
+    &__ana-ou-table { margin-bottom: 10px; }
+
+    &__ana-ou-thead {
+        display: grid;
+        grid-template-columns: 52px 1fr 1fr;
+        gap: 4px;
+        padding: 3px 5px;
+        font-size: 9px;
+        font-weight: 700;
+        color: #2d3748;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        border-bottom: 1px solid rgba(255,255,255,0.04);
+        margin-bottom: 2px;
+    }
+
+    &__ana-ou-row {
+        display: grid;
+        grid-template-columns: 52px 1fr 1fr;
+        gap: 4px;
+        align-items: center;
+        padding: 3px 5px;
+        border-radius: 5px;
+        transition: background 0.12s;
+        border: 1px solid transparent;
+
+        &:hover { background: rgba(255,255,255,0.02); }
+
+        &--best {
+            background: rgba(99,179,237,0.05);
+            border-color: rgba(99,179,237,0.15);
+            margin: 1px 0;
+        }
+    }
+
+    &__ana-ou-barrier {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #718096;
+    }
+
+    &__ana-ou-star {
+        font-size: 10px;
+        color: #f6c63a;
+    }
+
+    &__ana-ou-cell {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 10px;
+        font-weight: 600;
+        color: #4a5568;
+        &--best-over  { color: #68d391; font-weight: 800; }
+        &--best-under { color: #fc8181; font-weight: 800; }
+    }
+
+    &__ana-ou-bar-wrap {
+        flex: 1;
+        height: 4px;
+        background: rgba(255,255,255,0.04);
+        border-radius: 2px;
+        overflow: hidden;
+        min-width: 28px;
+    }
+
+    &__ana-ou-bar {
+        display: block;
+        height: 100%;
+        border-radius: 2px;
+        transition: width 0.35s ease;
+        &--over  { background: rgba(72,187,120,0.45); }
+        &--under { background: rgba(245,101,101,0.45); }
+    }
+
+    &__ana-ou-row--best &__ana-ou-bar--over  {
+        background: rgba(72,187,120,0.85);
+        box-shadow: 0 0 4px rgba(72,187,120,0.4);
+    }
+
+    &__ana-ou-row--best &__ana-ou-bar--under {
+        background: rgba(245,101,101,0.85);
+        box-shadow: 0 0 4px rgba(245,101,101,0.4);
     }
 }
 

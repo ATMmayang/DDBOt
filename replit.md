@@ -83,6 +83,22 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+### AI Market Scanner — Analysis Tab (May 2026)
+- Added two-tab layout: **Scanner** (existing multi-market scan) and **Analysis** (new deep-dive tab)
+- Analysis tab opens a dedicated live WebSocket subscription (`ticks_history` + `subscribe: 1`) for the selected market
+- Maintains a rolling 100-tick buffer updated in real time
+- **Section 1 — Digit Analysis**: rank cards (🥇🥈🥉 most-appearing + ❌ least-appearing), plus a 0–9 frequency bar chart with gold/red highlights for best/worst digit; last-digit live indicator
+- **Section 2 — Even/Odd Analysis**: horizontal progress bars for even vs odd split; highlighted recommendation box (EVEN or ODD) based on higher frequency
+- **Section 3 — Over/Under Analysis**: full barrier table (0–9) with mini inline bars for each Over/Under %; best barrier highlighted with ★ star; recommendation box showing the highest-frequency Over/Under contract with barrier and win-rate
+- Market selector dropdown (all 10 volatility symbols) with live tick counter
+- All styles fully nested inside `.ai-scanner {}` BEM block in `ai-market-scanner.scss`
+- Files: `src/components/ai-market-scanner/AIMarketScanner.tsx`, `src/components/ai-market-scanner/ai-market-scanner.scss`
+
+### Package / Build Fixes (May 2026)
+- Removed 30 phantom entries from `package-lock.json`; fixed resolved URLs for 6 real packages
+- Replaced corrupted `@deriv/quill-icons` dist with clean 2.2.0 tarball extraction
+- Production build passes exit 0 (~14–15s) via `npm run build`
+
 ### Free Bots Feature (December 2025)
 - Added Free Bots page with 12 pre-built trading bot templates
 - Bot cards display with category filtering (Speed Trading, AI Trading, Pattern Analysis, etc.)
