@@ -86,11 +86,81 @@
         }
     }
 
+    &__card--live {
+        border-color: rgba(99, 179, 237, 0.3);
+        background: linear-gradient(145deg, var(--general-main-1) 0%, rgba(99, 179, 237, 0.04) 100%);
+
+        &:hover {
+            border-color: rgba(99, 179, 237, 0.7);
+            box-shadow: 0 8px 30px rgba(99, 179, 237, 0.12);
+        }
+    }
+
     &__card-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-bottom: 16px;
+    }
+
+    &__card-badges {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    &__card-live-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.8px;
+        color: #63b3ed;
+        background: rgba(99, 179, 237, 0.12);
+        border: 1px solid rgba(99, 179, 237, 0.3);
+    }
+
+    &__card-live-dot {
+        width: 6px;
+        height: 6px;
+        background: #63b3ed;
+        border-radius: 50%;
+        animation: live-pulse 1s ease-in-out infinite;
+    }
+
+    &__card-btn--live {
+        background: linear-gradient(135deg, #2b6cb0 0%, #3182ce 60%, #63b3ed 100%);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 12px 20px;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-sizing: border-box;
+
+        &:hover {
+            transform: scale(1.02);
+            box-shadow: 0 4px 16px rgba(99, 179, 237, 0.35);
+        }
+
+        svg { transition: transform 0.2s ease; }
+        &:hover svg:last-child { transform: translateX(4px); }
+    }
+
+    @keyframes live-pulse {
+        0%, 100% { opacity: 1; transform: scale(1); }
+        50% { opacity: 0.4; transform: scale(0.8); }
     }
 
     &__card-icon {

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { observer } from 'mobx-react-lite';
 import { useStore } from '@/hooks/useStore';
 import { load, save_types } from '@/external/bot-skeleton';
+import { standalone_routes } from '@/components/shared';
 import './free-bots.scss';
 
 interface Bot {
@@ -11,6 +12,8 @@ interface Bot {
     fileName: string;
     category: string;
     icon: string;
+    isLiveTool?: boolean;
+    href?: string;
 }
 
 const BOTS: Bot[] = [
@@ -126,6 +129,16 @@ const BOTS: Bot[] = [
         category: 'AI Trading',
         icon: '🧠',
     },
+    {
+        id: '15',
+        name: 'AI Trading Bot — Live',
+        description: 'Real-time AI trading tool with live WebSocket market monitoring. Analyzes Even/Odd and Over/Under digit patterns tick-by-tick, generates a confidence signal, and automatically places trades. Configure stake, take profit, stop loss, and min confidence — all from one dedicated dashboard.',
+        fileName: '',
+        category: 'AI Trading',
+        icon: '🤖',
+        isLiveTool: true,
+        href: standalone_routes.ai_trading_bot,
+    },
 ];
 
 const FreeBots = observer(() => {
@@ -193,29 +206,52 @@ const FreeBots = observer(() => {
 
             <div className='free-bots__grid'>
                 {filteredBots.map(bot => (
-                    <div key={bot.id} className='free-bots__card'>
+                    <div key={bot.id} className={`free-bots__card${bot.isLiveTool ? ' free-bots__card--live' : ''}`}>
                         <div className='free-bots__card-header'>
                             <span className='free-bots__card-icon'>{bot.icon}</span>
-                            <span className='free-bots__card-category'>{bot.category}</span>
+                            <div className='free-bots__card-badges'>
+                                {bot.isLiveTool && (
+                                    <span className='free-bots__card-live-badge'>
+                                        <span className='free-bots__card-live-dot'/>
+                                        LIVE
+                                    </span>
+                                )}
+                                <span className='free-bots__card-category'>{bot.category}</span>
+                            </div>
                         </div>
                         <h3 className='free-bots__card-title'>{bot.name}</h3>
                         <p className='free-bots__card-description'>{bot.description}</p>
-                        <button
-                            className='free-bots__card-btn'
-                            onClick={() => loadBot(bot)}
-                            disabled={loadingBotId === bot.id}
-                        >
-                            {loadingBotId === bot.id ? (
-                                <span className='free-bots__card-btn-loading'>Loading...</span>
-                            ) : (
-                                <>
-                                    <span>Load Bot</span>
-                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                                        <path d="M5 12h14M12 5l7 7-7 7"/>
-                                    </svg>
-                                </>
-                            )}
-                        </button>
+                        {bot.isLiveTool ? (
+                            <a
+                                className='free-bots__card-btn free-bots__card-btn--live'
+                                href={bot.href}
+                            >
+                                <svg width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
+                                    <polygon points='5,3 19,12 5,21'/>
+                                </svg>
+                                <span>Open AI Trading Bot</span>
+                                <svg width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
+                                    <path d='M5 12h14M12 5l7 7-7 7'/>
+                                </svg>
+                            </a>
+                        ) : (
+                            <button
+                                className='free-bots__card-btn'
+                                onClick={() => loadBot(bot)}
+                                disabled={loadingBotId === bot.id}
+                            >
+                                {loadingBotId === bot.id ? (
+                                    <span className='free-bots__card-btn-loading'>Loading...</span>
+                                ) : (
+                                    <>
+                                        <span>Load Bot</span>
+                                        <svg width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='currentColor' strokeWidth='2'>
+                                            <path d='M5 12h14M12 5l7 7-7 7'/>
+                                        </svg>
+                                    </>
+                                )}
+                            </button>
+                        )}
                     </div>
                 ))}
             </div>
