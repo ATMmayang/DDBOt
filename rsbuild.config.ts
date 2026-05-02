@@ -52,6 +52,33 @@ export default defineConfig({
             '@/utils': path.resolve(__dirname, './src/utils'),
             '@/constants': path.resolve(__dirname, './src/constants'),
             '@/stores': path.resolve(__dirname, './src/stores'),
+            ...(() => {
+                const fs = require('fs');
+                const topLevel = path.resolve(__dirname, 'node_modules/@deriv/quill-icons');
+                const nested   = path.resolve(__dirname, 'node_modules/@deriv-com/quill-ui/node_modules/@deriv/quill-icons');
+                let base = nested;
+                try {
+                    const pkg = JSON.parse(fs.readFileSync(path.join(topLevel, 'package.json'), 'utf8'));
+                    if (pkg.exports && pkg.exports['./Illustration']) base = topLevel;
+                } catch {}
+                const esm = path.join(base, 'dist', 'esm');
+                return {
+                    '@deriv/quill-icons':              path.join(esm, 'index.js'),
+                    '@deriv/quill-icons/Legacy':       path.join(esm, 'react', 'Legacy', 'index.js'),
+                    '@deriv/quill-icons/LabelPaired':  path.join(esm, 'react', 'LabelPaired', 'index.js'),
+                    '@deriv/quill-icons/Currencies':   path.join(esm, 'react', 'Currencies', 'index.js'),
+                    '@deriv/quill-icons/Illustration': path.join(esm, 'react', 'Illustration', 'index.js'),
+                    '@deriv/quill-icons/Flags':        path.join(esm, 'react', 'Flags', 'index.js'),
+                    '@deriv/quill-icons/Illustrative': path.join(esm, 'react', 'Illustrative', 'index.js'),
+                    '@deriv/quill-icons/Logo':         path.join(esm, 'react', 'Logo', 'index.js'),
+                    '@deriv/quill-icons/Markets':      path.join(esm, 'react', 'Markets', 'index.js'),
+                    '@deriv/quill-icons/PaymentMethods': path.join(esm, 'react', 'PaymentMethods', 'index.js'),
+                    '@deriv/quill-icons/Accounts':     path.join(esm, 'react', 'Accounts', 'index.js'),
+                    '@deriv/quill-icons/Social':       path.join(esm, 'react', 'Social', 'index.js'),
+                    '@deriv/quill-icons/Standalone':   path.join(esm, 'react', 'Standalone', 'index.js'),
+                    '@deriv/quill-icons/TradeTypes':   path.join(esm, 'react', 'TradeTypes', 'index.js'),
+                };
+            })(),
         },
     },
     output: {
