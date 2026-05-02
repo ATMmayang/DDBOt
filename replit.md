@@ -4,6 +4,15 @@
 
 Deriv Bot is a web-based automated trading platform that allows users to create trading bots without coding. The application uses a visual block-based programming interface (powered by Blockly) to let users design trading strategies. Users can build bots from scratch, use quick strategies, or import existing bot configurations. The platform supports both demo and real trading accounts through the Deriv trading API.
 
+### AI Trading Bot (Custom Page)
+A dedicated real-time AI trading page at `/ai-trading-bot` with:
+- Live WebSocket connection to Deriv API (authorize → ticks_history → proposal → buy)
+- Real-time Even/Odd and Over/Under digit analysis
+- Configurable settings: market, stake, take profit, stop loss, tick period, min confidence
+- Full trade lifecycle management with P&L tracking and win/loss stats
+- Activity log, trade history, and risk progress bars
+- Navigation item "AI Trading Bot" added to the header dropdown
+
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.

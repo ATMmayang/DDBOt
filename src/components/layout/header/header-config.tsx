@@ -6,6 +6,7 @@ import {
     LegacyDerivIcon as RobotLogo,
     LegacyHomeNewIcon as TradershubLogo,
     LegacyReportsIcon as ReportsLogo,
+    LegacyAssessmentIcon as AIBotLogo,
 } from '@deriv/quill-icons/Legacy';
 import {
     DerivProductBrandLightDerivBotLogoWordmarkIcon as DerivBotLogo,
@@ -100,5 +101,11 @@ export const MenuItems: MenuItemsConfig[] = [
         href: standalone_routes.analysis_tool,
         icon: <AnalyticsLogo iconSize='xs' />,
         label: localize('Analysis Tool'),
+    },
+    {
+        as: 'a',
+        href: standalone_routes.ai_trading_bot,
+        icon: <AIBotLogo iconSize='xs' />,
+        label: localize('AI Trading Bot'),
     },
 ];
