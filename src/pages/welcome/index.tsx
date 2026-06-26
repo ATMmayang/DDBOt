@@ -77,7 +77,11 @@ const STATS = [
     { value: '24/7', label: 'Live Data' },
 ];
 
-const Welcome: React.FC = () => {
+interface WelcomeProps {
+    onEnter?: () => void;
+}
+
+const Welcome: React.FC<WelcomeProps> = ({ onEnter }) => {
     return (
         <div className='welcome'>
             {/* ── Animated background ─────────────────────────────── */}
@@ -106,25 +110,35 @@ const Welcome: React.FC = () => {
                     Probability analysis, automated bots, and real-time recommendations — all in one platform.
                 </p>
 
+                {/* ── Primary Enter Site CTA ──────────────────────── */}
+                {onEnter && (
+                    <div className='welcome__enter-wrap'>
+                        <button className='welcome__enter-btn' onClick={onEnter}>
+                            <span className='welcome__enter-btn-glow'/>
+                            <svg viewBox='0 0 24 24' fill='none' width='22' height='22'>
+                                <circle cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='1.5'/>
+                                <path d='M10 8l4 4-4 4' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'/>
+                            </svg>
+                            Enter Site
+                        </button>
+                        <p className='welcome__enter-hint'>
+                            Access the full trading platform → dashboard, bot builder, live analysis &amp; more
+                        </p>
+                    </div>
+                )}
+
                 <div className='welcome__ctas'>
-                    <a className='welcome__cta welcome__cta--primary' href={standalone_routes.connect_account}>
-                        <svg viewBox='0 0 24 24' fill='none' width='18' height='18'>
-                            <path d='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round'/>
-                        </svg>
-                        Connect Account
-                    </a>
                     <a className='welcome__cta welcome__cta--secondary' href={standalone_routes.analysis_tool}>
                         <svg viewBox='0 0 24 24' fill='none' width='18' height='18'>
                             <path d='M22 12h-4l-3 9L9 3l-3 9H2' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round'/>
                         </svg>
                         Live Analysis
                     </a>
-                    <a className='welcome__cta welcome__cta--ghost' href='/'>
+                    <a className='welcome__cta welcome__cta--ghost' href={standalone_routes.connect_account}>
                         <svg viewBox='0 0 24 24' fill='none' width='18' height='18'>
-                            <path d='M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z' stroke='currentColor' strokeWidth='1.5'/>
-                            <polyline points='9 22 9 12 15 12 15 22' stroke='currentColor' strokeWidth='1.5'/>
+                            <path d='M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3' stroke='currentColor' strokeWidth='1.5' strokeLinecap='round' strokeLinejoin='round'/>
                         </svg>
-                        Open Bot Builder
+                        Connect Account
                     </a>
                 </div>
 
@@ -144,7 +158,7 @@ const Welcome: React.FC = () => {
                 <div className='welcome__section-header'>
                     <h2 className='welcome__section-title'>Everything traders need</h2>
                     <p className='welcome__section-sub'>
-                        Built on Deriv's WebSocket API — live market data, zero latency, globally accessible.
+                        Built on Deriv&apos;s WebSocket API — live market data, zero latency, globally accessible.
                     </p>
                 </div>
                 <div className='welcome__feature-grid'>
@@ -160,12 +174,26 @@ const Welcome: React.FC = () => {
                 </div>
             </section>
 
+            {/* ── Bottom Enter Site ─────────────────────────────────── */}
+            {onEnter && (
+                <section className='welcome__bottom-enter'>
+                    <button className='welcome__enter-btn' onClick={onEnter}>
+                        <span className='welcome__enter-btn-glow'/>
+                        <svg viewBox='0 0 24 24' fill='none' width='22' height='22'>
+                            <circle cx='12' cy='12' r='10' stroke='currentColor' strokeWidth='1.5'/>
+                            <path d='M10 8l4 4-4 4' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'/>
+                        </svg>
+                        Enter Trading Platform
+                    </button>
+                </section>
+            )}
+
             {/* ── CTA banner ───────────────────────────────────────── */}
             <section className='welcome__banner'>
                 <div className='welcome__banner-inner'>
                     <div className='welcome__banner-text'>
                         <h2>Start trading smarter today</h2>
-                        <p>Generate your Deriv API token, paste it on the dashboard, and you're live in seconds.</p>
+                        <p>Generate your Deriv API token, paste it on the dashboard, and you&apos;re live in seconds.</p>
                     </div>
                     <div className='welcome__banner-actions'>
                         <a className='welcome__cta welcome__cta--primary' href={standalone_routes.connect_account}>
@@ -188,6 +216,11 @@ const Welcome: React.FC = () => {
                     Powered by Deriv WebSocket API. Trading carries risk — only trade what you can afford to lose.
                     Q-Trades is an independent analysis platform and is not affiliated with Deriv Ltd.
                 </p>
+                {onEnter && (
+                    <button className='welcome__footer-enter' onClick={onEnter}>
+                        Skip to Trading Platform →
+                    </button>
+                )}
             </footer>
         </div>
     );

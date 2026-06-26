@@ -16,7 +16,7 @@ import './app-root.scss';
 import './qtrades-theme.scss';
 
 const Layout = lazy(() => import('../components/layout'));
-const AppRoot = lazy(() => import('./app-root'));
+const GatewayPage = lazy(() => import('./GatewayPage'));
 const FreeBots = lazy(() => import('../pages/free-bots'));
 const AnalysisTool = lazy(() => import('../pages/analysis-tool'));
 const AITradingBot = lazy(() => import('../pages/ai-trading-bot'));
@@ -58,7 +58,7 @@ const router = createBrowserRouter(
             }
         >
             {/* All child routes will be passed as children to Layout */}
-            <Route index element={<AppRoot />} />
+            <Route index element={<GatewayPage />} />
             <Route path='endpoint' element={<Endpoint />} />
             <Route path='callback' element={<CallbackPage />} />
             <Route path='free-bots' element={<FreeBots />} />
