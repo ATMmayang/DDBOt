@@ -108,4 +108,10 @@ export const MenuItems: MenuItemsConfig[] = [
         icon: <AIBotLogo iconSize='xs' />,
         label: localize('AI Trading Bot'),
     },
+    {
+        as: 'a',
+        href: standalone_routes.welcome,
+        icon: <TradershubLogo iconSize='xs' />,
+        label: localize('Q-Trades Home'),
+    },
 ];

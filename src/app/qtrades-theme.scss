@@ -1,0 +1,159 @@
+// ── Q-Trades Global Premium Theme ─────────────────────────────────────────────
+// Injects CSS overrides on top of the Deriv design system to make every page
+// look rich, dark and premium.  All selectors are intentionally low-specificity
+// so they don't break Deriv's functional colours (error states, etc.).
+
+:root {
+    // Brand palette
+    --qt-cyan:    #00f5d4;
+    --qt-purple:  #7c3aed;
+    --qt-magenta: #d946ef;
+    --qt-gold:    #fbbf24;
+    --qt-green:   #34d399;
+    --qt-red:     #f87171;
+    --qt-bg:      #04080f;
+    --qt-surface: #0b1428;
+    --qt-border:  rgba(255,255,255,0.07);
+    --qt-text:    #e2e8f0;
+    --qt-muted:   #718096;
+}
+
+// ── Global base ──────────────────────────────────────────────────────────────
+body {
+    background: var(--qt-bg) !important;
+}
+
+// ── Navigation header ────────────────────────────────────────────────────────
+.header,
+.dbc-header,
+[class*='header__'] {
+    background: rgba(4,8,15,0.92) !important;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(0,245,212,0.08) !important;
+}
+
+// Page nav tabs (Dashboard / Bot Builder / Charts / etc.)
+.dc-tabs__list,
+.dc-tabs__active-line,
+[class*='tabs__list'] {
+    border-bottom-color: rgba(255,255,255,0.06) !important;
+}
+
+.dc-tabs__item--active,
+[class*='tabs__item--active'] {
+    color: var(--qt-cyan) !important;
+}
+
+.dc-tabs__item--active::after,
+[class*='tabs__active-line'] {
+    background: linear-gradient(90deg, var(--qt-purple), var(--qt-cyan)) !important;
+}
+
+// ── Main content containers ───────────────────────────────────────────────────
+.bot-dashboard,
+.dashboard__main,
+[class*='content__'],
+[class*='__container'],
+.dc-modal__container {
+    background: var(--qt-bg) !important;
+}
+
+// ── Sidebar / run-panel ───────────────────────────────────────────────────────
+.run-panel,
+.run-panel__drawer,
+[class*='run-panel__'] {
+    background: var(--qt-surface) !important;
+    border-left-color: var(--qt-border) !important;
+}
+
+// ── Cards & surfaces ─────────────────────────────────────────────────────────
+.dc-card,
+[class*='__card'] {
+    background: rgba(255,255,255,0.025) !important;
+    border: 1px solid var(--qt-border) !important;
+    border-radius: 14px !important;
+}
+
+// ── Buttons: primary CTA ─────────────────────────────────────────────────────
+.dc-btn--primary:not(:disabled),
+button[class*='--primary']:not(:disabled) {
+    background: linear-gradient(135deg, #553c9a 0%, var(--qt-purple) 50%, #0891b2 100%) !important;
+    border-color: transparent !important;
+    box-shadow: 0 4px 16px rgba(124,58,237,0.35) !important;
+    color: #fff !important;
+    transition: box-shadow 0.2s, transform 0.2s !important;
+
+    &:hover:not(:disabled) {
+        box-shadow: 0 8px 28px rgba(124,58,237,0.55) !important;
+        transform: translateY(-1px);
+    }
+}
+
+// ── Buttons: secondary / ghost ───────────────────────────────────────────────
+.dc-btn--secondary:not(:disabled),
+button[class*='--secondary']:not(:disabled) {
+    background: rgba(255,255,255,0.04) !important;
+    border: 1px solid rgba(255,255,255,0.12) !important;
+    color: var(--qt-text) !important;
+
+    &:hover:not(:disabled) {
+        border-color: rgba(0,245,212,0.3) !important;
+        color: var(--qt-cyan) !important;
+    }
+}
+
+// ── Journal & drawer panels ───────────────────────────────────────────────────
+.journal,
+.journal__item,
+[class*='journal__'] {
+    background: var(--qt-surface) !important;
+    border-color: var(--qt-border) !important;
+}
+
+// ── Scrollbars ───────────────────────────────────────────────────────────────
+* {
+    scrollbar-color: rgba(0,245,212,0.2) transparent;
+    scrollbar-width: thin;
+}
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(0,245,212,0.2); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(0,245,212,0.4); }
+
+// ── Footer bar ───────────────────────────────────────────────────────────────
+.footer,
+[class*='footer__'] {
+    background: rgba(4,8,15,0.9) !important;
+    border-top-color: rgba(255,255,255,0.05) !important;
+}
+
+// ── Free Bots page ────────────────────────────────────────────────────────────
+.free-bots {
+    background: var(--qt-bg) !important;
+}
+
+// ── AI Market Scanner FAB ─────────────────────────────────────────────────────
+.ai-scanner__fab {
+    background: linear-gradient(135deg, rgba(11,20,40,0.95) 0%, rgba(124,58,237,0.3) 100%) !important;
+    border: 1px solid rgba(0,245,212,0.25) !important;
+    box-shadow: 0 4px 20px rgba(0,245,212,0.15) !important;
+    backdrop-filter: blur(12px);
+
+    &:hover { box-shadow: 0 8px 30px rgba(0,245,212,0.3) !important; }
+}
+
+.ai-scanner__panel {
+    background: rgba(4,8,15,0.96) !important;
+    border: 1px solid rgba(0,245,212,0.12) !important;
+    backdrop-filter: blur(20px);
+}
+
+// ── Connect Account page ─────────────────────────────────────────────────────
+.connect-account {
+    background: var(--qt-bg) !important;
+}
+
+// ── AI Trading Bot page ───────────────────────────────────────────────────────
+.ai-trading-bot {
+    background: var(--qt-bg) !important;
+}

@@ -97,4 +97,5 @@ export const standalone_routes = {
     analysis_tool: `${window.location.origin}/analysis-tool`,
     ai_trading_bot: `${window.location.origin}/ai-trading-bot`,
     connect_account: `${window.location.origin}/connect-account`,
+    welcome: `${window.location.origin}/welcome`,
 };

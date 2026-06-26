@@ -1,25 +1,240 @@
-.analysis-tool {
-    width: 100%;
-    height: 100%;
+// ── Q-Trades Analysis Tool ────────────────────────────────────────────────────
+.ait {
     display: flex;
     flex-direction: column;
+    height: calc(100vh - 56px);
+    background: #04080f;
+    color: #e2e8f0;
+    font-family: 'Inter', system-ui, sans-serif;
     overflow: hidden;
 
-    &__iframe-container {
-        flex: 1;
-        width: 100%;
-        height: 100%;
-        position: relative;
-        overflow: hidden;
+    &__topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 8px 18px; background: rgba(0,0,0,0.45);
+        border-bottom: 1px solid rgba(0,245,212,0.1);
+        flex-shrink: 0; gap: 12px; flex-wrap: wrap;
+    }
+    &__topbar-left  { display: flex; align-items: center; gap: 10px; }
+    &__topbar-right { display: flex; align-items: center; gap: 8px; }
+
+    &__brand-dot {
+        width: 8px; height: 8px; border-radius: 50%;
+        background: #00f5d4; box-shadow: 0 0 8px rgba(0,245,212,0.8);
+        animation: ait-pulse 1.6s ease-in-out infinite;
     }
 
-    &__iframe {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: 100%;
-        height: 100%;
-        border: none;
-        display: block;
+    &__topbar-title { font-size: 13px; font-weight: 800; color: #e2e8f0; letter-spacing: 0.5px; }
+
+    &__conn-badge {
+        display: flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px;
+        font-size: 10px; font-weight: 800; letter-spacing: 0.8px;
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); color: #4a5568;
+        &--live    { background: rgba(0,245,212,0.08); border-color: rgba(0,245,212,0.25); color: #00f5d4; }
+        &--loading { border-color: rgba(124,58,237,0.3); color: #b794f4; }
     }
+    &__conn-dot {
+        width: 6px; height: 6px; border-radius: 50%; background: currentColor;
+        .ait__conn-badge--live & { animation: ait-pulse 1s ease-in-out infinite; }
+    }
+    &__tick-counter { font-size: 11px; color: #4a5568; font-variant-numeric: tabular-nums; }
+
+    &__select {
+        background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 8px; color: #e2e8f0; font-size: 12px; padding: 6px 10px;
+        outline: none; cursor: pointer; transition: border-color 0.15s;
+        &:focus { border-color: rgba(0,245,212,0.4); }
+        &--sm { font-size: 11px; padding: 5px 8px; }
+        option { background: #0b1428; }
+    }
+
+    // ── Grid ─────────────────────────────────────────────────────────────────
+    &__grid {
+        display: grid; grid-template-columns: 210px 1fr 250px;
+        gap: 10px; padding: 10px; flex: 1; overflow: hidden; min-height: 0;
+        @media (max-width: 1100px) { grid-template-columns: 1fr 1fr; }
+        @media (max-width: 700px)  { grid-template-columns: 1fr; }
+    }
+
+    &__col {
+        display: flex; flex-direction: column; gap: 10px;
+        overflow-y: auto; min-height: 0;
+        scrollbar-width: thin; scrollbar-color: rgba(0,245,212,0.2) transparent;
+    }
+
+    &__card {
+        background: rgba(255,255,255,0.025); border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 14px; padding: 14px 16px; flex-shrink: 0; transition: border-color 0.2s;
+        &:hover { border-color: rgba(0,245,212,0.15); }
+    }
+
+    &__card-label {
+        font-size: 10px; font-weight: 800; color: #4a5568;
+        text-transform: uppercase; letter-spacing: 0.8px;
+        margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between;
+    }
+    &__card-sublabel { font-size: 9px; color: #2d3748; font-weight: 600; text-transform: none; letter-spacing: 0; }
+    &__waiting { font-size: 12px; color: #2d3748; text-align: center; padding: 20px 0; }
+
+    // ── Last Digit ────────────────────────────────────────────────────────────
+    &__last-digit-card { text-align: center; }
+    &__last-digit {
+        font-size: 72px; font-weight: 900; line-height: 1;
+        letter-spacing: -4px; color: #718096; transition: color 0.2s, text-shadow 0.2s; margin: 6px 0;
+        &--even { color: #00f5d4; text-shadow: 0 0 30px rgba(0,245,212,0.5), 0 0 60px rgba(0,245,212,0.2); }
+        &--odd  { color: #d946ef; text-shadow: 0 0 30px rgba(217,70,239,0.5), 0 0 60px rgba(217,70,239,0.2); }
+    }
+    &__last-digit-tag { font-size: 12px; font-weight: 800; color: #4a5568; letter-spacing: 1px; margin-bottom: 6px; }
+    &__last-price { font-size: 11px; color: #2d3748; font-variant-numeric: tabular-nums; font-family: 'Courier New', monospace; }
+
+    // ── Market Stats ──────────────────────────────────────────────────────────
+    &__stat-rows { display: flex; flex-direction: column; gap: 6px; }
+    &__stat-row {
+        display: flex; justify-content: space-between; align-items: center;
+        font-size: 11.5px; padding: 5px 8px; background: rgba(255,255,255,0.02); border-radius: 7px;
+        span { color: #4a5568; } strong { color: #e2e8f0; font-weight: 700; font-size: 12px; }
+    }
+    &__vol { color: #fbbf24 !important; } &__red { color: #f87171 !important; } &__green { color: #34d399 !important; }
+
+    // ── Countdown ─────────────────────────────────────────────────────────────
+    &__countdown-card { text-align: center; }
+    &__countdown-ring { display: flex; justify-content: center; margin: 4px 0 8px; }
+    &__countdown-label { font-size: 10px; color: #2d3748; text-transform: uppercase; letter-spacing: 0.6px; }
+
+    // ── Probability Bars ──────────────────────────────────────────────────────
+    &__prob-bars { display: flex; flex-direction: column; gap: 5px; }
+    &__prob-row  { display: flex; align-items: center; gap: 8px; min-height: 26px; }
+    &__prob-digit {
+        width: 20px; font-size: 12px; font-weight: 800; color: #718096; text-align: center; flex-shrink: 0;
+        &--best { color: #00f5d4; } &--worst { color: #f87171; }
+    }
+    &__prob-bar-track {
+        flex: 1; height: 14px; background: rgba(255,255,255,0.04);
+        border-radius: 4px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05);
+    }
+    &__prob-bar {
+        height: 100%; border-radius: 4px;
+        background: linear-gradient(90deg, rgba(124,58,237,0.6) 0%, rgba(0,245,212,0.4) 100%);
+        transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        &--best  { background: linear-gradient(90deg, #00b894 0%, #00f5d4 100%); }
+        &--worst { background: linear-gradient(90deg, #c0392b 0%, #f87171 100%); }
+    }
+    &__prob-pct   { font-size: 11px; font-weight: 700; color: #718096; width: 52px; text-align: right; font-variant-numeric: tabular-nums; flex-shrink: 0; }
+    &__prob-count { font-size: 9px; color: #2d3748; margin-left: 2px; }
+    &__prob-tag {
+        font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 4px; flex-shrink: 0;
+        &--best  { background: rgba(0,245,212,0.1); color: #00f5d4; }
+        &--worst { background: rgba(248,113,113,0.1); color: #f87171; }
+    }
+
+    // ── Dominating Digits ─────────────────────────────────────────────────────
+    &__dom-grid { display: flex; gap: 6px; flex-wrap: wrap; }
+    &__dom-item {
+        flex: 1; min-width: 50px; display: flex; flex-direction: column;
+        align-items: center; gap: 3px; padding: 10px 6px;
+        border-radius: 10px; border: 1px solid transparent;
+        background: rgba(255,255,255,0.02); transition: all 0.2s;
+        &--rank0 { background: linear-gradient(135deg, rgba(251,191,36,0.08), rgba(245,158,11,0.04)); border-color: rgba(251,191,36,0.25); }
+        &--rank1 { background: rgba(148,163,184,0.05); border-color: rgba(148,163,184,0.15); }
+        &--rank2 { background: rgba(180,124,86,0.05); border-color: rgba(180,124,86,0.15); }
+    }
+    &__dom-rank  { font-size: 14px; }
+    &__dom-num   { font-size: 28px; font-weight: 900; color: #e2e8f0; line-height: 1; }
+    &__dom-pct   { font-size: 11px; font-weight: 700; color: #00f5d4; }
+    &__dom-count { font-size: 10px; color: #4a5568; }
+
+    // ── Trade Recommendation ──────────────────────────────────────────────────
+    &__rec-card {
+        border: 1px solid rgba(0,245,212,0.15); position: relative; overflow: hidden;
+        &::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #00f5d4, transparent); }
+        &--cyan    { border-color: rgba(0,245,212,0.25);   &::before { background: linear-gradient(90deg, transparent, #00f5d4, transparent); } }
+        &--magenta { border-color: rgba(217,70,239,0.25);  &::before { background: linear-gradient(90deg, transparent, #d946ef, transparent); } }
+        &--gold    { border-color: rgba(251,191,36,0.25);  &::before { background: linear-gradient(90deg, transparent, #fbbf24, transparent); } }
+        &--green   { border-color: rgba(52,211,153,0.25);  &::before { background: linear-gradient(90deg, transparent, #34d399, transparent); } }
+        &--red     { border-color: rgba(248,113,113,0.25); &::before { background: linear-gradient(90deg, transparent, #f87171, transparent); } }
+        &--flash   { animation: ait-flash 0.8s ease-in-out; }
+    }
+    &__rec-type      { font-size: 11px; font-weight: 800; color: #4a5568; text-transform: uppercase; letter-spacing: 1.2px; margin-bottom: 4px; }
+    &__rec-label     { font-size: 32px; font-weight: 900; color: #e2e8f0; line-height: 1; letter-spacing: -1px; margin-bottom: 4px; }
+    &__rec-sublabel  { font-size: 11px; color: #718096; margin-bottom: 8px; }
+    &__rec-prediction { font-size: 12px; color: #4a5568; margin-bottom: 12px; strong { color: #fbbf24; font-size: 14px; } }
+    &__confidence-wrap  { margin-top: 8px; }
+    &__confidence-label { display: flex; justify-content: space-between; font-size: 10px; color: #4a5568; font-weight: 700; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; }
+    &__confidence-num   { color: #e2e8f0; font-size: 14px; }
+    &__confidence-track { height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+    &__confidence-bar {
+        height: 100%; border-radius: 4px; transition: width 0.5s ease;
+        &--cyan    { background: linear-gradient(90deg, #0891b2, #00f5d4); }
+        &--magenta { background: linear-gradient(90deg, #9333ea, #d946ef); }
+        &--gold    { background: linear-gradient(90deg, #d97706, #fbbf24); }
+        &--green   { background: linear-gradient(90deg, #059669, #34d399); }
+        &--red     { background: linear-gradient(90deg, #dc2626, #f87171); }
+    }
+
+    // ── Even / Odd ────────────────────────────────────────────────────────────
+    &__eo-bars { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    &__eo-row  { display: flex; align-items: center; gap: 8px; }
+    &__eo-tag {
+        width: 36px; font-size: 9px; font-weight: 800; letter-spacing: 0.5px;
+        text-align: center; padding: 2px 4px; border-radius: 4px; flex-shrink: 0;
+        &--even { background: rgba(0,245,212,0.1); color: #00f5d4; }
+        &--odd  { background: rgba(217,70,239,0.1); color: #d946ef; }
+    }
+    &__eo-track { flex: 1; height: 12px; background: rgba(255,255,255,0.04); border-radius: 6px; overflow: hidden; }
+    &__eo-fill  {
+        height: 100%; border-radius: 6px; transition: width 0.4s ease;
+        &--even { background: linear-gradient(90deg, #0891b2, #00f5d4); }
+        &--odd  { background: linear-gradient(90deg, #9333ea, #d946ef); }
+    }
+    &__eo-pct { font-size: 12px; font-weight: 700; color: #e2e8f0; width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+    &__eo-rec {
+        text-align: center; font-size: 14px; font-weight: 900; padding: 8px; border-radius: 9px;
+        &--even { background: rgba(0,245,212,0.08); color: #00f5d4; border: 1px solid rgba(0,245,212,0.2); }
+        &--odd  { background: rgba(217,70,239,0.08); color: #d946ef; border: 1px solid rgba(217,70,239,0.2); }
+    }
+
+    // ── Over / Under ──────────────────────────────────────────────────────────
+    &__ou-table { display: flex; flex-direction: column; gap: 3px; }
+    &__ou-head {
+        display: grid; grid-template-columns: 60px 1fr 1fr; gap: 4px; padding: 4px 6px;
+        font-size: 9px; font-weight: 800; color: #2d3748; text-transform: uppercase; letter-spacing: 0.6px;
+    }
+    &__ou-row {
+        display: grid; grid-template-columns: 60px 1fr 1fr; gap: 4px; padding: 5px 6px;
+        border-radius: 7px; font-size: 11px; transition: background 0.15s; border: 1px solid transparent;
+        &:hover  { background: rgba(255,255,255,0.03); }
+        &--best  { background: rgba(0,245,212,0.05); border-color: rgba(0,245,212,0.15); }
+    }
+    &__ou-t   { font-weight: 700; color: #718096; }
+    &__ou-val { color: #4a5568; font-variant-numeric: tabular-nums; &--hot { color: #00f5d4; font-weight: 800; } }
+
+    // ── Tick strip ────────────────────────────────────────────────────────────
+    &__ticks-strip {
+        display: flex; align-items: center; gap: 3px;
+        padding: 6px 10px; background: rgba(0,0,0,0.3);
+        border-top: 1px solid rgba(255,255,255,0.04);
+        overflow-x: auto; flex-shrink: 0;
+        scrollbar-width: none; &::-webkit-scrollbar { display: none; }
+    }
+    &__ticks-label {
+        font-size: 9px; font-weight: 700; color: #2d3748; text-transform: uppercase;
+        letter-spacing: 0.6px; margin-right: 4px; white-space: nowrap; flex-shrink: 0;
+    }
+    &__tick-chip {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 22px; height: 22px; border-radius: 5px;
+        font-size: 11px; font-weight: 800; flex-shrink: 0; transition: all 0.15s;
+        &--even { background: rgba(0,245,212,0.08); color: #00f5d4; }
+        &--odd  { background: rgba(217,70,239,0.08); color: #d946ef; }
+        &--latest { transform: scale(1.2); box-shadow: 0 0 8px currentColor; z-index: 1; }
+    }
+}
+
+@keyframes ait-pulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50%       { opacity: 1;   transform: scale(1.2); }
+}
+@keyframes ait-flash {
+    0%   { box-shadow: 0 0 0 0   rgba(0,245,212,0.4); }
+    50%  { box-shadow: 0 0 0 8px rgba(0,245,212,0); }
+    100% { box-shadow: 0 0 0 0   rgba(0,245,212,0); }
 }
