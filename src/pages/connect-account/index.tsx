@@ -218,7 +218,7 @@ const ConnectAccount: React.FC = () => {
                             <a href='https://app.deriv.com/account/api-token' target='_blank' rel='noopener noreferrer'>
                                 app.deriv.com/account/api-token
                             </a>
-                            {' '}with <strong>Read</strong>, <strong>Trade</strong>, <strong>Trading Information</strong> and <strong>Payments</strong> scopes.
+                            {' '}with the <strong>Trade</strong> scope enabled.
                         </span>
                     </div>
 
