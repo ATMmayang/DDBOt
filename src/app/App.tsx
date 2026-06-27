@@ -18,7 +18,7 @@ import './qtrades-theme.scss';
 const Layout = lazy(() => import('../components/layout'));
 const GatewayPage = lazy(() => import('./GatewayPage'));
 const FreeBots = lazy(() => import('../pages/free-bots'));
-const AnalysisTool = lazy(() => import('../pages/analysis-tool'));
+const AISignalCenter = lazy(() => import('../pages/analysis-tool'));
 const AITradingBot = lazy(() => import('../pages/ai-trading-bot'));
 const ConnectAccount = lazy(() => import('../pages/connect-account'));
 const Welcome = lazy(() => import('../pages/welcome'));
@@ -62,7 +62,7 @@ const router = createBrowserRouter(
             <Route path='endpoint' element={<Endpoint />} />
             <Route path='callback' element={<CallbackPage />} />
             <Route path='free-bots' element={<FreeBots />} />
-            <Route path='analysis-tool' element={<AnalysisTool />} />
+            <Route path='ai-signal-center' element={<AISignalCenter />} />
             <Route path='ai-trading-bot' element={<AITradingBot />} />
             <Route path='connect-account' element={<ConnectAccount />} />
             <Route path='welcome' element={<Welcome />} />

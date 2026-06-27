@@ -383,7 +383,7 @@ const AppWrapper = observer(() => {
                                             width='24px'
                                             fill='var(--text-general)'
                                         />
-                                        <Localize i18n_default_text='Analysis Tool' />
+                                        <Localize i18n_default_text='AI Signal Center' />
                                     </>
                                 }
                                 id='id-analysis-tool'
@@ -391,7 +391,7 @@ const AppWrapper = observer(() => {
                                 <div className='analysis-tool-wrapper'>
                                     <Suspense
                                         fallback={
-                                            <ChunkLoader message={localize('Please wait, loading analysis tool...')} />
+                                            <ChunkLoader message={localize('Please wait, loading AI Signal Center...')} />
                                         }
                                     >
                                         <AnalysisTool />

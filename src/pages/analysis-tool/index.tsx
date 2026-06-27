@@ -282,7 +282,7 @@ const AnalysisTool: React.FC = () => {
             <div className='ait__topbar'>
                 <div className='ait__topbar-left'>
                     <div className='ait__brand-dot'/>
-                    <span className='ait__topbar-title'>AI Analysis Engine</span>
+                    <span className='ait__topbar-title'>AI Signal Center</span>
                     <div className={`ait__conn-badge${connected ? ' ait__conn-badge--live' : loading ? ' ait__conn-badge--loading' : ''}`}>
                         <span className='ait__conn-dot'/>
                         {connected ? 'LIVE' : loading ? 'Connecting…' : 'Offline'}

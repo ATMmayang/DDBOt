@@ -100,7 +100,7 @@ export const MenuItems: MenuItemsConfig[] = [
         as: 'a',
         href: standalone_routes.analysis_tool,
         icon: <AnalyticsLogo iconSize='xs' />,
-        label: localize('Analysis Tool'),
+        label: localize('AI Signal Center'),
     },
     {
         as: 'a',
