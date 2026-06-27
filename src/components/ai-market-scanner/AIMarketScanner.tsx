@@ -39,6 +39,7 @@ interface MarketResult {
     lastPrice:  number;
     lastDigit:  number;
     digitFreq:  number[];
+    scannedAt:  number;
 }
 
 interface DigitStat {
@@ -48,11 +49,11 @@ interface DigitStat {
 }
 
 interface OURow {
-    threshold: number;
-    overCount: number;
-    overPct:   number;
+    threshold:  number;
+    overCount:  number;
+    overPct:    number;
     underCount: number;
-    underPct:  number;
+    underPct:   number;
 }
 
 interface AnalysisData {
@@ -116,39 +117,18 @@ function analyzeRiseFall(prices: number[]): ContractSignal {
     const momentum    = ((p[p.length - 1] - p[p.length - 6]) / p[p.length - 6]) * 100;
     const last6       = p.slice(-6);
     const consecutive = last6.filter((v, i) => i > 0 && v > last6[i - 1]).length;
-
     let riseScore = 0, fallScore = 0;
-    if      (rsi < 30) riseScore += 3;
-    else if (rsi < 40) riseScore += 2;
-    else if (rsi < 48) riseScore += 1;
-    else if (rsi > 70) fallScore += 3;
-    else if (rsi > 60) fallScore += 2;
-    else if (rsi > 52) fallScore += 1;
-    if      (trend >  0.015) riseScore += 3;
-    else if (trend >  0.005) riseScore += 2;
-    else if (trend >  0)     riseScore += 1;
-    else if (trend < -0.015) fallScore += 3;
-    else if (trend < -0.005) fallScore += 2;
-    else                     fallScore += 1;
-    if      (momentum >  0.008) riseScore += 2;
-    else if (momentum >  0.003) riseScore += 1;
-    else if (momentum < -0.008) fallScore += 2;
-    else if (momentum < -0.003) fallScore += 1;
-    if      (consecutive >= 4) riseScore += 2;
-    else if (consecutive <= 1) fallScore += 2;
-    else if (consecutive >= 3) riseScore += 1;
-
+    if      (rsi < 30) riseScore += 3; else if (rsi < 40) riseScore += 2; else if (rsi < 48) riseScore += 1;
+    else if (rsi > 70) fallScore += 3; else if (rsi > 60) fallScore += 2; else if (rsi > 52) fallScore += 1;
+    if      (trend >  0.015) riseScore += 3; else if (trend >  0.005) riseScore += 2; else if (trend > 0) riseScore += 1;
+    else if (trend < -0.015) fallScore += 3; else if (trend < -0.005) fallScore += 2; else fallScore += 1;
+    if      (momentum >  0.008) riseScore += 2; else if (momentum >  0.003) riseScore += 1;
+    else if (momentum < -0.008) fallScore += 2; else if (momentum < -0.003) fallScore += 1;
+    if (consecutive >= 4) riseScore += 2; else if (consecutive <= 1) fallScore += 2; else if (consecutive >= 3) riseScore += 1;
     const total  = riseScore + fallScore || 1;
     const isRise = riseScore >= fallScore;
     const conf   = Math.min(95, Math.round(50 + (Math.max(riseScore, fallScore) / total) * 45));
-    return {
-        contractType: isRise ? 'RISE' : 'FALL',
-        prediction: '',
-        confidence: conf,
-        label: isRise ? '▲ Rise' : '▼ Fall',
-        sublabel: isRise ? 'Price Rising' : 'Price Falling',
-        color: isRise ? 'green' : 'red',
-    };
+    return { contractType: isRise ? 'RISE' : 'FALL', prediction: '', confidence: conf, label: isRise ? '▲ Rise' : '▼ Fall', sublabel: isRise ? 'Price Rising' : 'Price Falling', color: isRise ? 'green' : 'red' };
 }
 
 function analyzeEvenOdd(digits: number[]): ContractSignal {
@@ -158,40 +138,29 @@ function analyzeEvenOdd(digits: number[]): ContractSignal {
     const isEven    = evenCount > oddCount;
     const dominant  = Math.max(evenCount, oddCount);
     const conf      = Math.min(95, Math.round(50 + (dominant / recent.length - 0.5) * 200));
-    return {
-        contractType: isEven ? 'EVEN' : 'ODD',
-        prediction:   isEven ? 'EVEN' : 'ODD',
-        confidence:   Math.max(50, conf),
-        label:        isEven ? 'Even' : 'Odd',
-        sublabel:     `${dominant}/${recent.length} recent`,
-        color: 'blue',
-    };
+    return { contractType: isEven ? 'EVEN' : 'ODD', prediction: isEven ? 'EVEN' : 'ODD', confidence: Math.max(50, conf), label: isEven ? 'Even' : 'Odd', sublabel: `${dominant}/${recent.length} recent`, color: 'blue' };
 }
 
 function analyzeOverUnder(digits: number[]): ContractSignal {
     const recent = digits.slice(-40);
     let best: ContractSignal | null = null;
     for (let t = 0; t <= 8; t++) {
-        const wins   = recent.filter(d => d > t).length;
-        const rate   = wins / recent.length;
-        const base   = (9 - t) / 10;
+        const wins = recent.filter(d => d > t).length;
+        const rate = wins / recent.length;
+        const base = (9 - t) / 10;
         const excess = rate - base;
         if (excess <= 0) continue;
         const conf = Math.min(95, Math.round(50 + excess * 300));
-        if (!best || conf > best.confidence) {
-            best = { contractType: 'OVER', prediction: String(t), confidence: conf, label: `Over ${t}`, sublabel: `${Math.round(rate * 100)}% win rate`, color: 'green' };
-        }
+        if (!best || conf > best.confidence) best = { contractType: 'OVER', prediction: String(t), confidence: conf, label: `Over ${t}`, sublabel: `${Math.round(rate * 100)}% win rate`, color: 'green' };
     }
     for (let t = 1; t <= 9; t++) {
-        const wins   = recent.filter(d => d < t).length;
-        const rate   = wins / recent.length;
-        const base   = t / 10;
+        const wins = recent.filter(d => d < t).length;
+        const rate = wins / recent.length;
+        const base = t / 10;
         const excess = rate - base;
         if (excess <= 0) continue;
         const conf = Math.min(95, Math.round(50 + excess * 300));
-        if (!best || conf > best.confidence) {
-            best = { contractType: 'UNDER', prediction: String(t), confidence: conf, label: `Under ${t}`, sublabel: `${Math.round(rate * 100)}% win rate`, color: 'red' };
-        }
+        if (!best || conf > best.confidence) best = { contractType: 'UNDER', prediction: String(t), confidence: conf, label: `Under ${t}`, sublabel: `${Math.round(rate * 100)}% win rate`, color: 'red' };
     }
     return best ?? { contractType: 'OVER', prediction: '4', confidence: 50, label: 'Over 4', sublabel: 'Neutral', color: 'green' };
 }
@@ -211,9 +180,8 @@ function analyzeMatchesDiffers(digits: number[]): ContractSignal {
     }
     const matchConf  = Math.min(95, Math.round(50 + (bestMatchExcess  / expected) * 50));
     const differConf = Math.min(95, Math.round(50 + (bestDifferDeficit / expected) * 50));
-    if (matchConf >= differConf && bestMatchExcess > 0) {
+    if (matchConf >= differConf && bestMatchExcess > 0)
         return { contractType: 'MATCH', prediction: String(bestMatchDigit), confidence: matchConf, label: `Match ${bestMatchDigit}`, sublabel: `Appeared ${freq[bestMatchDigit]}× recently`, color: 'purple' };
-    }
     return { contractType: 'DIFFER', prediction: String(bestDifferDigit), confidence: Math.max(50, differConf), label: `Differ ${bestDifferDigit}`, sublabel: `Only ${freq[bestDifferDigit]}× recently`, color: 'amber' };
 }
 
@@ -224,80 +192,46 @@ function analyzeMarket(prices: number[], market: typeof MARKETS[0]): MarketResul
     const lastDigit = digits[digits.length - 1];
     const digitFreq = new Array(10).fill(0);
     digits.slice(-40).forEach(d => digitFreq[d]++);
-    const signals: ContractSignal[] = [
-        analyzeRiseFall(prices),
-        analyzeEvenOdd(digits),
-        analyzeOverUnder(digits),
-        analyzeMatchesDiffers(digits),
-    ];
+    const signals: ContractSignal[] = [analyzeRiseFall(prices), analyzeEvenOdd(digits), analyzeOverUnder(digits), analyzeMatchesDiffers(digits)];
     signals.sort((a, b) => b.confidence - a.confidence);
-    return { symbol: market.symbol, name: market.name, short: market.short, bestSignal: signals[0], allSignals: signals, rsi, lastPrice, lastDigit, digitFreq };
+    return { symbol: market.symbol, name: market.name, short: market.short, bestSignal: signals[0], allSignals: signals, rsi, lastPrice, lastDigit, digitFreq, scannedAt: Date.now() };
 }
 
 function computeAnalysis(digits: number[], symbol: string, name: string): AnalysisData {
-    const ticks     = digits.length;
-    const freq      = new Array(10).fill(0);
+    const ticks = digits.length;
+    const freq  = new Array(10).fill(0);
     digits.forEach(d => freq[d]++);
-
     const digitStats: DigitStat[] = freq
         .map((count, digit) => ({ digit, count, percentage: ticks > 0 ? Math.round((count / ticks) * 100) : 0 }))
         .sort((a, b) => b.count - a.count);
-
     const evenCount = digits.filter(d => d % 2 === 0).length;
     const oddCount  = ticks - evenCount;
     const evenPct   = ticks > 0 ? Math.round((evenCount / ticks) * 100) : 50;
     const oddPct    = 100 - evenPct;
-
     const ouFreq: OURow[] = Array.from({ length: 10 }, (_, t) => {
         const overCount  = digits.filter(d => d > t).length;
         const underCount = digits.filter(d => d < t).length;
-        return {
-            threshold:  t,
-            overCount,
-            overPct:    ticks > 0 ? Math.round((overCount  / ticks) * 100) : 0,
-            underCount,
-            underPct:   ticks > 0 ? Math.round((underCount / ticks) * 100) : 0,
-        };
+        return { threshold: t, overCount, overPct: ticks > 0 ? Math.round((overCount / ticks) * 100) : 0, underCount, underPct: ticks > 0 ? Math.round((underCount / ticks) * 100) : 0 };
     });
-
-    let bestOverThreshold  = 4, bestOverPct  = 0;
-    let bestUnderThreshold = 5, bestUnderPct = 0;
-
+    let bestOverThreshold = 4, bestOverPct = 0, bestUnderThreshold = 5, bestUnderPct = 0;
     for (let t = 0; t <= 8; t++) {
         const baseline = ((9 - t) / 10) * 100;
         const excess   = ouFreq[t].overPct - baseline;
-        if (excess > 0 && ouFreq[t].overPct > bestOverPct) {
-            bestOverPct = ouFreq[t].overPct;
-            bestOverThreshold = t;
-        }
+        if (excess > 0 && ouFreq[t].overPct > bestOverPct) { bestOverPct = ouFreq[t].overPct; bestOverThreshold = t; }
     }
     for (let t = 1; t <= 9; t++) {
         const baseline = (t / 10) * 100;
         const excess   = ouFreq[t].underPct - baseline;
-        if (excess > 0 && ouFreq[t].underPct > bestUnderPct) {
-            bestUnderPct = ouFreq[t].underPct;
-            bestUnderThreshold = t;
-        }
+        if (excess > 0 && ouFreq[t].underPct > bestUnderPct) { bestUnderPct = ouFreq[t].underPct; bestUnderThreshold = t; }
     }
-
     const bestOverUnder   = bestOverPct >= bestUnderPct ? 'OVER' : 'UNDER';
     const bestOUThreshold = bestOverUnder === 'OVER' ? bestOverThreshold : bestUnderThreshold;
     const bestOUPct       = bestOverUnder === 'OVER' ? bestOverPct : bestUnderPct;
-
     return {
-        symbol, name, ticks,
-        lastDigit: digits.length > 0 ? digits[digits.length - 1] : 0,
-        digitStats,
-        mostAppearing:   digitStats[0],
-        secondAppearing: digitStats[1],
-        thirdAppearing:  digitStats[2],
-        leastAppearing:  digitStats[digitStats.length - 1],
-        evenCount, oddCount, evenPct, oddPct,
-        highProbEvenOdd: evenCount >= oddCount ? 'EVEN' : 'ODD',
-        ouFreq,
-        bestOverThreshold, bestOverPct,
-        bestUnderThreshold, bestUnderPct,
-        bestOverUnder, bestOUThreshold, bestOUPct,
+        symbol, name, ticks, lastDigit: digits.length > 0 ? digits[digits.length - 1] : 0,
+        digitStats, mostAppearing: digitStats[0], secondAppearing: digitStats[1], thirdAppearing: digitStats[2], leastAppearing: digitStats[digitStats.length - 1],
+        evenCount, oddCount, evenPct, oddPct, highProbEvenOdd: evenCount >= oddCount ? 'EVEN' : 'ODD',
+        ouFreq, bestOverThreshold, bestOverPct, bestUnderThreshold, bestUnderPct, bestOverUnder, bestOUThreshold, bestOUPct,
     };
 }
 
@@ -307,24 +241,25 @@ const CONTRACT_ICONS: Record<ContractType, string> = {
 };
 
 const AIMarketScanner: React.FC = () => {
-    const [isOpen,        setIsOpen]        = useState(false);
-    const [isScanning,    setIsScanning]    = useState(false);
-    const [results,       setResults]       = useState<MarketResult[]>([]);
-    const [lastScan,      setLastScan]      = useState<Date | null>(null);
-    const [countdown,     setCountdown]     = useState(0);
-    const [scanProgress,  setScanProgress]  = useState(0);
-    const [error,         setError]         = useState<string | null>(null);
-    const [isDragging,    setIsDragging]    = useState(false);
-    const [position,      setPosition]      = useState({ x: Math.max(0, window.innerWidth - 460), y: 72 });
-    const [minimized,     setMinimized]     = useState(false);
-    const [filter,        setFilter]        = useState<FilterType>('ALL');
-    const [activeTab,     setActiveTab]     = useState<ActiveTab>('scanner');
-    const [analysisSymbol, setAnalysisSymbol] = useState('R_100');
-    const [analysisData,  setAnalysisData]  = useState<AnalysisData | null>(null);
+    const [isOpen,          setIsOpen]          = useState(false);
+    const [isScanning,      setIsScanning]      = useState(false);
+    const [results,         setResults]         = useState<MarketResult[]>([]);
+    const [lastScan,        setLastScan]        = useState<Date | null>(null);
+    const [countdown,       setCountdown]       = useState(0);
+    const [scanProgress,    setScanProgress]    = useState(0);
+    const [error,           setError]           = useState<string | null>(null);
+    const [isDragging,      setIsDragging]      = useState(false);
+    const [position,        setPosition]        = useState({ x: Math.max(0, window.innerWidth - 460), y: 72 });
+    const [minimized,       setMinimized]       = useState(false);
+    const [filter,          setFilter]          = useState<FilterType>('ALL');
+    const [activeTab,       setActiveTab]       = useState<ActiveTab>('scanner');
+    const [analysisSymbol,  setAnalysisSymbol]  = useState('R_100');
+    const [analysisData,    setAnalysisData]    = useState<AnalysisData | null>(null);
     const [analysisLoading, setAnalysisLoading] = useState(false);
-    const [analysisError, setAnalysisError] = useState<string | null>(null);
-    const [tickBuffer,    setTickBuffer]    = useState<number[]>([]);
-    const [liveTickCount, setLiveTickCount] = useState(0);
+    const [analysisError,   setAnalysisError]   = useState<string | null>(null);
+    const [tickBuffer,      setTickBuffer]      = useState<number[]>([]);
+    const [liveTickCount,   setLiveTickCount]   = useState(0);
+    const [freshSignal,     setFreshSignal]     = useState(false);
 
     const dragStart      = useRef<{ mx: number; my: number; px: number; py: number } | null>(null);
     const panelRef       = useRef<HTMLDivElement>(null);
@@ -333,6 +268,13 @@ const AIMarketScanner: React.FC = () => {
     const wsRef          = useRef<WebSocket | null>(null);
     const analysisWsRef  = useRef<WebSocket | null>(null);
     const tickBufferRef  = useRef<number[]>([]);
+    const reconnectRef   = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const buildWsUrl = () => {
+        const server = getSocketURL().replace(/[^a-zA-Z0-9.-]/g, '');
+        const appId  = (getAppId() ?? '36544').toString().replace(/\D/g, '');
+        return `wss://${server}/websockets/v3?app_id=${appId}`;
+    };
 
     const fetchTicks = (ws: WebSocket, symbol: string, reqId: number): Promise<number[]> =>
         new Promise((resolve, reject) => {
@@ -352,13 +294,14 @@ const AIMarketScanner: React.FC = () => {
         });
 
     const runScan = useCallback(async () => {
+        if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.close();
+        }
         setIsScanning(true);
         setError(null);
         setScanProgress(0);
         try {
-            const server = getSocketURL().replace(/[^a-zA-Z0-9.-]/g, '');
-            const appId  = (getAppId() ?? '36544').toString().replace(/\D/g, '');
-            const ws     = new WebSocket(`wss://${server}/websockets/v3?app_id=${appId}`);
+            const ws = new WebSocket(buildWsUrl());
             wsRef.current = ws;
             await new Promise<void>((res, rej) => {
                 const t = setTimeout(() => rej(new Error('Connection timeout')), 9000);
@@ -379,6 +322,8 @@ const AIMarketScanner: React.FC = () => {
             setResults(scanResults);
             setLastScan(new Date());
             setCountdown(SCAN_INTERVAL / 1000);
+            setFreshSignal(true);
+            setTimeout(() => setFreshSignal(false), 3000);
         } catch (e: any) {
             setError(e?.message ?? 'Scan failed');
         } finally {
@@ -387,11 +332,24 @@ const AIMarketScanner: React.FC = () => {
         }
     }, []);
 
+    // ── 24/7 auto-scan — starts on mount, runs every 30s regardless of panel state ──
+    useEffect(() => {
+        runScan();
+        scanTimerRef.current = setInterval(runScan, SCAN_INTERVAL);
+        return () => {
+            if (scanTimerRef.current) clearInterval(scanTimerRef.current);
+            if (reconnectRef.current) clearTimeout(reconnectRef.current);
+            wsRef.current?.close();
+        };
+    }, [runScan]);
+
+    // ── Analysis tab live subscription ─────────────────────────────────────────
     const startAnalysis = useCallback((symbol: string) => {
         if (analysisWsRef.current) {
             analysisWsRef.current.close();
             analysisWsRef.current = null;
         }
+        if (reconnectRef.current) clearTimeout(reconnectRef.current);
         tickBufferRef.current = [];
         setTickBuffer([]);
         setAnalysisData(null);
@@ -399,70 +357,55 @@ const AIMarketScanner: React.FC = () => {
         setAnalysisError(null);
         setLiveTickCount(0);
 
-        try {
-            const server = getSocketURL().replace(/[^a-zA-Z0-9.-]/g, '');
-            const appId  = (getAppId() ?? '36544').toString().replace(/\D/g, '');
-            const ws     = new WebSocket(`wss://${server}/websockets/v3?app_id=${appId}`);
-            analysisWsRef.current = ws;
+        const connect = () => {
+            try {
+                const ws = new WebSocket(buildWsUrl());
+                analysisWsRef.current = ws;
 
-            ws.onopen = () => {
-                ws.send(JSON.stringify({
-                    ticks_history: symbol,
-                    count: 100,
-                    end: 'latest',
-                    style: 'ticks',
-                    subscribe: 1,
-                    req_id: 9001,
-                }));
-            };
+                ws.onopen = () => {
+                    ws.send(JSON.stringify({ ticks_history: symbol, count: 100, end: 'latest', style: 'ticks', subscribe: 1, req_id: 9001 }));
+                };
 
-            ws.onmessage = (e: MessageEvent) => {
-                try {
-                    const d = JSON.parse(e.data);
-                    const mkt = MARKETS.find(m => m.symbol === symbol);
-                    const name = mkt?.name ?? symbol;
+                ws.onmessage = (e: MessageEvent) => {
+                    try {
+                        const d = JSON.parse(e.data);
+                        const mkt  = MARKETS.find(m => m.symbol === symbol);
+                        const name = mkt?.name ?? symbol;
+                        if (d.msg_type === 'history' && d.history?.prices) {
+                            const prices = (d.history.prices as number[]).map(Number);
+                            const digits = prices.map(getLastDigit);
+                            tickBufferRef.current = digits.slice(-100);
+                            setTickBuffer([...tickBufferRef.current]);
+                            setAnalysisData(computeAnalysis(tickBufferRef.current, symbol, name));
+                            setAnalysisLoading(false);
+                        } else if (d.msg_type === 'tick' && d.tick?.quote != null) {
+                            const newDigit = getLastDigit(Number(d.tick.quote));
+                            const buf = [...tickBufferRef.current, newDigit].slice(-100);
+                            tickBufferRef.current = buf;
+                            setTickBuffer([...buf]);
+                            setLiveTickCount(c => c + 1);
+                            setAnalysisData(computeAnalysis(buf, symbol, name));
+                        }
+                    } catch {}
+                };
 
-                    if (d.msg_type === 'history' && d.history?.prices) {
-                        const prices   = (d.history.prices as number[]).map(Number);
-                        const digits   = prices.map(getLastDigit);
-                        tickBufferRef.current = digits.slice(-100);
-                        setTickBuffer([...tickBufferRef.current]);
-                        setAnalysisData(computeAnalysis(tickBufferRef.current, symbol, name));
-                        setAnalysisLoading(false);
-                    } else if (d.msg_type === 'tick' && d.tick?.quote != null) {
-                        const newDigit = getLastDigit(Number(d.tick.quote));
-                        const buf = [...tickBufferRef.current, newDigit].slice(-100);
-                        tickBufferRef.current = buf;
-                        setTickBuffer([...buf]);
-                        setLiveTickCount(c => c + 1);
-                        setAnalysisData(computeAnalysis(buf, symbol, name));
-                    }
-                } catch {}
-            };
+                ws.onerror = () => { setAnalysisLoading(false); };
 
-            ws.onerror = () => {
-                setAnalysisError('Connection failed. Retry.');
+                ws.onclose = () => {
+                    setAnalysisLoading(false);
+                    // Auto-reconnect after 4s if analysis tab is still active
+                    reconnectRef.current = setTimeout(() => {
+                        if (analysisWsRef.current === ws) connect();
+                    }, 4000);
+                };
+            } catch {
+                setAnalysisError('Could not connect.');
                 setAnalysisLoading(false);
-            };
-
-            ws.onclose = () => {
-                setAnalysisLoading(false);
-            };
-        } catch {
-            setAnalysisError('Could not connect.');
-            setAnalysisLoading(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        if (!isOpen) return;
-        runScan();
-        scanTimerRef.current = setInterval(runScan, SCAN_INTERVAL);
-        return () => {
-            if (scanTimerRef.current) clearInterval(scanTimerRef.current);
-            wsRef.current?.close();
+            }
         };
-    }, [isOpen, runScan]);
+
+        connect();
+    }, []);
 
     useEffect(() => {
         if (!isOpen || activeTab !== 'analysis') return;
@@ -470,6 +413,7 @@ const AIMarketScanner: React.FC = () => {
         return () => {
             analysisWsRef.current?.close();
             analysisWsRef.current = null;
+            if (reconnectRef.current) clearTimeout(reconnectRef.current);
         };
     }, [isOpen, activeTab, analysisSymbol, startAnalysis]);
 
@@ -480,6 +424,7 @@ const AIMarketScanner: React.FC = () => {
         return () => { if (countdownRef.current) clearInterval(countdownRef.current); };
     }, [lastScan]);
 
+    // ── Drag ───────────────────────────────────────────────────────────────────
     const onHeaderMouseDown = (e: React.MouseEvent) => {
         if ((e.target as HTMLElement).closest('button, select')) return;
         e.preventDefault();
@@ -511,17 +456,16 @@ const AIMarketScanner: React.FC = () => {
     });
     const topSignal  = filtered[0];
     const colorClass = (c: SignalColor) => `ai-scanner__signal--${c}`;
-
     const maxDigitCount = analysisData ? Math.max(...analysisData.digitStats.map(d => d.count)) : 1;
-
     const rankLabel = (i: number) => ['🥇', '🥈', '🥉'][i] ?? `#${i + 1}`;
 
     return (
         <>
+            {/* ── FAB ─────────────────────────────────────────────────────────── */}
             <button
-                className={`ai-scanner__fab${isOpen ? ' ai-scanner__fab--active' : ''}${isScanning ? ' ai-scanner__fab--scanning' : ''}`}
+                className={`ai-scanner__fab${isOpen ? ' ai-scanner__fab--active' : ''}${isScanning ? ' ai-scanner__fab--scanning' : ''}${freshSignal ? ' ai-scanner__fab--fresh' : ''}`}
                 onClick={() => setIsOpen(v => !v)}
-                title='AI Market Scanner'
+                title='AI Market Scanner — 24/7 Monitoring'
             >
                 <span className={`ai-scanner__fab-icon${isScanning ? ' ai-scanner__fab-icon--spin' : ''}`}>
                     <svg viewBox='0 0 24 24' fill='none' width='20' height='20'>
@@ -545,7 +489,7 @@ const AIMarketScanner: React.FC = () => {
                     className={`ai-scanner__panel${minimized ? ' ai-scanner__panel--minimized' : ''}${isDragging ? ' ai-scanner__panel--dragging' : ''}`}
                     style={{ left: position.x, top: position.y }}
                 >
-                    {/* Header */}
+                    {/* ── Header ─────────────────────────────────────────── */}
                     <div className='ai-scanner__header' onMouseDown={onHeaderMouseDown}>
                         <div className='ai-scanner__header-left'>
                             <span className='ai-scanner__header-icon'>
@@ -556,6 +500,9 @@ const AIMarketScanner: React.FC = () => {
                                 </svg>
                             </span>
                             <span className='ai-scanner__header-title'>AI Market Scanner</span>
+                            <span className='ai-scanner__badge ai-scanner__badge--monitor'>
+                                <span className='ai-scanner__badge-dot'/>24/7
+                            </span>
                             {isScanning && (
                                 <span className='ai-scanner__badge ai-scanner__badge--live'>
                                     <span className='ai-scanner__badge-dot'/>Scanning
@@ -569,14 +516,14 @@ const AIMarketScanner: React.FC = () => {
                         </div>
                         <div className='ai-scanner__header-actions'>
                             {activeTab === 'scanner' && (
-                                <button className='ai-scanner__hbtn' onClick={runScan} disabled={isScanning} title='Refresh'>
+                                <button className='ai-scanner__hbtn' onClick={runScan} disabled={isScanning} title='Refresh now'>
                                     <svg viewBox='0 0 24 24' fill='none' width='13' height='13'>
                                         <path d='M1 4v6h6M3.51 15a9 9 0 1 0 .49-3' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'/>
                                     </svg>
                                 </button>
                             )}
                             {activeTab === 'analysis' && (
-                                <button className='ai-scanner__hbtn' onClick={() => startAnalysis(analysisSymbol)} disabled={analysisLoading} title='Refresh Analysis'>
+                                <button className='ai-scanner__hbtn' onClick={() => startAnalysis(analysisSymbol)} disabled={analysisLoading} title='Reconnect'>
                                     <svg viewBox='0 0 24 24' fill='none' width='13' height='13'>
                                         <path d='M1 4v6h6M3.51 15a9 9 0 1 0 .49-3' stroke='currentColor' strokeWidth='2' strokeLinecap='round' strokeLinejoin='round'/>
                                     </svg>
@@ -595,23 +542,17 @@ const AIMarketScanner: React.FC = () => {
                         </div>
                     </div>
 
-                    {/* Tab bar */}
+                    {/* ── Tab bar ─────────────────────────────────────────── */}
                     {!minimized && (
                         <div className='ai-scanner__tabs'>
-                            <button
-                                className={`ai-scanner__tab${activeTab === 'scanner' ? ' ai-scanner__tab--active' : ''}`}
-                                onClick={() => setActiveTab('scanner')}
-                            >
+                            <button className={`ai-scanner__tab${activeTab === 'scanner' ? ' ai-scanner__tab--active' : ''}`} onClick={() => setActiveTab('scanner')}>
                                 <svg viewBox='0 0 24 24' fill='none' width='11' height='11'>
                                     <circle cx='11' cy='11' r='8' stroke='currentColor' strokeWidth='2'/>
                                     <path d='M21 21l-4.35-4.35' stroke='currentColor' strokeWidth='2' strokeLinecap='round'/>
                                 </svg>
                                 Scanner
                             </button>
-                            <button
-                                className={`ai-scanner__tab${activeTab === 'analysis' ? ' ai-scanner__tab--active' : ''}`}
-                                onClick={() => setActiveTab('analysis')}
-                            >
+                            <button className={`ai-scanner__tab${activeTab === 'analysis' ? ' ai-scanner__tab--active' : ''}`} onClick={() => setActiveTab('analysis')}>
                                 <svg viewBox='0 0 24 24' fill='none' width='11' height='11'>
                                     <rect x='3' y='12' width='4' height='9' rx='1' stroke='currentColor' strokeWidth='2'/>
                                     <rect x='10' y='7'  width='4' height='14' rx='1' stroke='currentColor' strokeWidth='2'/>
@@ -625,7 +566,7 @@ const AIMarketScanner: React.FC = () => {
                     {!minimized && (
                         <div className='ai-scanner__body'>
 
-                            {/* ═══════════════ SCANNER TAB ═══════════════ */}
+                            {/* ═══════ SCANNER TAB ═══════ */}
                             {activeTab === 'scanner' && (
                                 <>
                                     {isScanning && results.length === 0 ? (
@@ -644,7 +585,9 @@ const AIMarketScanner: React.FC = () => {
                                                 Scanning all {MARKETS.length} volatility markets<br/>
                                                 <em>Analyzing Rise/Fall · Even/Odd · Over/Under · Match/Differ</em>
                                             </p>
-                                            <div className='ai-scanner__progress-bar'><div className='ai-scanner__progress-fill' style={{ width: `${scanProgress}%` }}/></div>
+                                            <div className='ai-scanner__progress-bar'>
+                                                <div className='ai-scanner__progress-fill' style={{ width: `${scanProgress}%` }}/>
+                                            </div>
                                             <p className='ai-scanner__progress-pct'>{scanProgress}%</p>
                                         </div>
                                     ) : error ? (
@@ -654,6 +597,7 @@ const AIMarketScanner: React.FC = () => {
                                         </div>
                                     ) : results.length > 0 ? (
                                         <>
+                                            {/* Top signal banner */}
                                             {topSignal && (
                                                 <div className={`ai-scanner__top ai-scanner__top--${topSignal.bestSignal.color}`}>
                                                     <div className='ai-scanner__top-badge'>
@@ -668,7 +612,12 @@ const AIMarketScanner: React.FC = () => {
                                                     </div>
                                                     <div className='ai-scanner__top-meta'>
                                                         <span className='ai-scanner__top-conf'>{topSignal.bestSignal.confidence}% confidence</span>
-                                                        <span className='ai-scanner__top-sub'>RSI {topSignal.rsi} · Last digit: {topSignal.lastDigit}</span>
+                                                        <span className='ai-scanner__top-sub'>
+                                                            RSI {topSignal.rsi} · Last digit:&nbsp;
+                                                            <span className={`ai-scanner__last-digit-badge ai-scanner__last-digit-badge--${topSignal.lastDigit % 2 === 0 ? 'even' : 'odd'}`}>
+                                                                {topSignal.lastDigit}
+                                                            </span>
+                                                        </span>
                                                     </div>
                                                     <div className='ai-scanner__top-sub2'>{topSignal.bestSignal.sublabel}</div>
                                                     <div className='ai-scanner__digit-freq'>
@@ -682,6 +631,7 @@ const AIMarketScanner: React.FC = () => {
                                                 </div>
                                             )}
 
+                                            {/* Filter pills */}
                                             <div className='ai-scanner__filters'>
                                                 {(['ALL','RISE_FALL','DIGITS'] as FilterType[]).map(f => (
                                                     <button key={f} className={`ai-scanner__filter-btn${filter === f ? ' ai-scanner__filter-btn--active' : ''}`} onClick={() => setFilter(f)}>
@@ -690,11 +640,13 @@ const AIMarketScanner: React.FC = () => {
                                                 ))}
                                             </div>
 
+                                            {/* Market table */}
                                             <div className='ai-scanner__table'>
                                                 <div className='ai-scanner__thead'>
                                                     <span>Market</span>
                                                     <span>Best Signal</span>
                                                     <span>Conf</span>
+                                                    <span>Digit</span>
                                                     <span>RSI</span>
                                                 </div>
                                                 {filtered.map(r => (
@@ -713,6 +665,11 @@ const AIMarketScanner: React.FC = () => {
                                                             </span>
                                                             <span className='ai-scanner__cval'>{r.bestSignal.confidence}%</span>
                                                         </span>
+                                                        <span className='ai-scanner__trow-digit'>
+                                                            <span className={`ai-scanner__last-digit-badge ai-scanner__last-digit-badge--${r.lastDigit % 2 === 0 ? 'even' : 'odd'}`}>
+                                                                {r.lastDigit}
+                                                            </span>
+                                                        </span>
                                                         <span className={`ai-scanner__trow-rsi${r.rsi < 35 ? ' ai-scanner__rsi--low' : r.rsi > 65 ? ' ai-scanner__rsi--high' : ''}`}>
                                                             {r.rsi}
                                                         </span>
@@ -720,12 +677,18 @@ const AIMarketScanner: React.FC = () => {
                                                 ))}
                                             </div>
 
+                                            {/* Footer */}
                                             <div className='ai-scanner__footer'>
-                                                <span className='ai-scanner__ft-time'>Scanned at {lastScan?.toLocaleTimeString()}</span>
+                                                <span className='ai-scanner__ft-time'>
+                                                    {lastScan ? `Scanned ${lastScan.toLocaleTimeString()}` : ''}
+                                                    {isScanning && <span className='ai-scanner__ft-refreshing'> — Refreshing…</span>}
+                                                </span>
                                                 {!isScanning && countdown > 0 ? (
                                                     <span className='ai-scanner__ft-cd'>
-                                                        Refresh in {countdown}s
-                                                        <span className='ai-scanner__cdbar'><span style={{ width: `${((SCAN_INTERVAL/1000 - countdown)/(SCAN_INTERVAL/1000))*100}%` }}/></span>
+                                                        Next in {countdown}s
+                                                        <span className='ai-scanner__cdbar'>
+                                                            <span style={{ width: `${((SCAN_INTERVAL / 1000 - countdown) / (SCAN_INTERVAL / 1000)) * 100}%` }}/>
+                                                        </span>
                                                     </span>
                                                 ) : isScanning ? (
                                                     <span className='ai-scanner__badge ai-scanner__badge--live'><span className='ai-scanner__badge-dot'/>Refreshing</span>
@@ -736,33 +699,34 @@ const AIMarketScanner: React.FC = () => {
                                 </>
                             )}
 
-                            {/* ═══════════════ ANALYSIS TAB ═══════════════ */}
+                            {/* ═══════ ANALYSIS TAB ═══════ */}
                             {activeTab === 'analysis' && (
                                 <div className='ai-scanner__analysis'>
-
-                                    {/* Market selector */}
                                     <div className='ai-scanner__ana-selector'>
                                         <label className='ai-scanner__ana-selector-label'>Market</label>
-                                        <select
-                                            className='ai-scanner__ana-select'
-                                            value={analysisSymbol}
-                                            onChange={e => setAnalysisSymbol(e.target.value)}
-                                        >
-                                            {MARKETS.map(m => (
-                                                <option key={m.symbol} value={m.symbol}>{m.name}</option>
-                                            ))}
+                                        <select className='ai-scanner__ana-select' value={analysisSymbol} onChange={e => setAnalysisSymbol(e.target.value)}>
+                                            {MARKETS.map(m => <option key={m.symbol} value={m.symbol}>{m.name}</option>)}
                                         </select>
                                         <div className='ai-scanner__ana-tickcount'>
-                                            {analysisData ? (
-                                                <span>{tickBuffer.length}<span className='ai-scanner__ana-ticklabel'> ticks · {liveTickCount} live</span></span>
-                                            ) : null}
+                                            {analysisData ? <span>{tickBuffer.length}<span className='ai-scanner__ana-ticklabel'> ticks · {liveTickCount} live</span></span> : null}
                                         </div>
                                     </div>
+
+                                    {/* Last digit live display */}
+                                    {analysisData && !analysisLoading && (
+                                        <div className='ai-scanner__ana-live-digit'>
+                                            <span className='ai-scanner__ana-ld-label'>Last Digit</span>
+                                            <span className={`ai-scanner__ana-ld-value ai-scanner__ana-ld-value--${analysisData.lastDigit % 2 === 0 ? 'even' : 'odd'}`}>
+                                                {analysisData.lastDigit}
+                                            </span>
+                                            <span className='ai-scanner__ana-ld-tag'>{analysisData.lastDigit % 2 === 0 ? '◑ EVEN' : '◐ ODD'}</span>
+                                        </div>
+                                    )}
 
                                     {analysisLoading && (
                                         <div className='ai-scanner__ana-loading'>
                                             <div className='ai-scanner__ana-spinner'/>
-                                            <span>Fetching 100 ticks…</span>
+                                            <span>Connecting…</span>
                                         </div>
                                     )}
 
@@ -782,8 +746,6 @@ const AIMarketScanner: React.FC = () => {
                                                     Digit Analysis
                                                     <span className='ai-scanner__ana-section-sub'>{analysisData.ticks} ticks</span>
                                                 </div>
-
-                                                {/* Digit rank cards */}
                                                 <div className='ai-scanner__ana-ranks'>
                                                     {[analysisData.mostAppearing, analysisData.secondAppearing, analysisData.thirdAppearing].map((ds, i) => (
                                                         <div key={i} className={`ai-scanner__ana-rank-card ai-scanner__ana-rank-card--${i === 0 ? 'gold' : i === 1 ? 'silver' : 'bronze'}`}>
@@ -800,11 +762,9 @@ const AIMarketScanner: React.FC = () => {
                                                         <span className='ai-scanner__ana-rank-pct'>{analysisData.leastAppearing.percentage}%</span>
                                                     </div>
                                                 </div>
-
-                                                {/* Digit frequency bars 0–9 */}
                                                 <div className='ai-scanner__ana-digitgrid'>
                                                     {Array.from({ length: 10 }, (_, d) => {
-                                                        const stat = analysisData.digitStats.find(s => s.digit === d)!;
+                                                        const stat  = analysisData.digitStats.find(s => s.digit === d)!;
                                                         const isTop   = d === analysisData.mostAppearing.digit;
                                                         const isLeast = d === analysisData.leastAppearing.digit;
                                                         const barPct  = maxDigitCount > 0 ? (stat.count / maxDigitCount) * 100 : 0;
@@ -819,9 +779,6 @@ const AIMarketScanner: React.FC = () => {
                                                         );
                                                     })}
                                                 </div>
-                                                <div className='ai-scanner__ana-lastdigit'>
-                                                    Last digit: <strong>{analysisData.lastDigit}</strong>
-                                                </div>
                                             </div>
 
                                             {/* ── Section 2: Even / Odd ── */}
@@ -831,7 +788,6 @@ const AIMarketScanner: React.FC = () => {
                                                     Even / Odd Analysis
                                                     <span className='ai-scanner__ana-section-sub'>{analysisData.ticks} ticks</span>
                                                 </div>
-
                                                 <div className='ai-scanner__ana-eo-bars'>
                                                     <div className='ai-scanner__ana-eo-row'>
                                                         <span className='ai-scanner__ana-eo-lbl ai-scanner__ana-eo-lbl--even'>EVEN</span>
@@ -848,17 +804,10 @@ const AIMarketScanner: React.FC = () => {
                                                         <span className='ai-scanner__ana-eo-val'>{analysisData.oddCount} <em>{analysisData.oddPct}%</em></span>
                                                     </div>
                                                 </div>
-
                                                 <div className={`ai-scanner__ana-recommendation ai-scanner__ana-recommendation--${analysisData.highProbEvenOdd === 'EVEN' ? 'blue' : 'purple'}`}>
-                                                    <div className='ai-scanner__ana-rec-label'>HIGH PROBABILITY</div>
-                                                    <div className='ai-scanner__ana-rec-value'>
-                                                        {analysisData.highProbEvenOdd === 'EVEN' ? '◑ EVEN' : '◐ ODD'}
-                                                    </div>
-                                                    <div className='ai-scanner__ana-rec-sub'>
-                                                        {analysisData.highProbEvenOdd === 'EVEN'
-                                                            ? `${analysisData.evenPct}% of last ${analysisData.ticks} ticks were even digits`
-                                                            : `${analysisData.oddPct}% of last ${analysisData.ticks} ticks were odd digits`}
-                                                    </div>
+                                                    <div className='ai-scanner__ana-rec-label'>Recommendation</div>
+                                                    <div className='ai-scanner__ana-rec-value'>{analysisData.highProbEvenOdd === 'EVEN' ? '◑ EVEN' : '◐ ODD'}</div>
+                                                    <div className='ai-scanner__ana-rec-sub'>{analysisData.highProbEvenOdd === 'EVEN' ? `${analysisData.evenCount} even out of ${analysisData.ticks} ticks (${analysisData.evenPct}%)` : `${analysisData.oddCount} odd out of ${analysisData.ticks} ticks (${analysisData.oddPct}%)`}</div>
                                                 </div>
                                             </div>
 
@@ -867,50 +816,41 @@ const AIMarketScanner: React.FC = () => {
                                                 <div className='ai-scanner__ana-section-title'>
                                                     <span className='ai-scanner__ana-section-icon'>⬆</span>
                                                     Over / Under Analysis
-                                                    <span className='ai-scanner__ana-section-sub'>Digit Frequency</span>
+                                                    <span className='ai-scanner__ana-section-sub'>{analysisData.ticks} ticks</span>
                                                 </div>
-
                                                 <div className='ai-scanner__ana-ou-table'>
                                                     <div className='ai-scanner__ana-ou-thead'>
-                                                        <span>Barrier</span>
-                                                        <span>Over</span>
-                                                        <span>Under</span>
+                                                        <span>Barrier</span><span>Over %</span><span>Under %</span>
                                                     </div>
                                                     {analysisData.ouFreq.map(row => {
                                                         const isBestOver  = row.threshold === analysisData.bestOverThreshold  && analysisData.bestOverUnder  === 'OVER';
                                                         const isBestUnder = row.threshold === analysisData.bestUnderThreshold && analysisData.bestOverUnder  === 'UNDER';
-                                                        const highlight   = isBestOver || isBestUnder;
+                                                        const isBest      = isBestOver || isBestUnder;
                                                         return (
-                                                            <div key={row.threshold} className={`ai-scanner__ana-ou-row${highlight ? ' ai-scanner__ana-ou-row--best' : ''}`}>
-                                                                <span className='ai-scanner__ana-ou-barrier'>
-                                                                    {highlight && <span className='ai-scanner__ana-ou-star'>★</span>}
-                                                                    {row.threshold}
-                                                                </span>
-                                                                <span className={`ai-scanner__ana-ou-cell${isBestOver ? ' ai-scanner__ana-ou-cell--best-over' : ''}`}>
-                                                                    <span className='ai-scanner__ana-ou-bar-wrap'>
+                                                            <div key={row.threshold} className={`ai-scanner__ana-ou-row${isBest ? ' ai-scanner__ana-ou-row--best' : ''}`}>
+                                                                <div className='ai-scanner__ana-ou-barrier'>
+                                                                    {row.threshold}{isBest && <span className='ai-scanner__ana-ou-star'>★</span>}
+                                                                </div>
+                                                                <div className={`ai-scanner__ana-ou-cell${isBestOver ? ' ai-scanner__ana-ou-cell--best-over' : ''}`}>
+                                                                    <div className='ai-scanner__ana-ou-bar-wrap'>
                                                                         <span className='ai-scanner__ana-ou-bar ai-scanner__ana-ou-bar--over' style={{ width: `${row.overPct}%` }}/>
-                                                                    </span>
+                                                                    </div>
                                                                     {row.overPct}%
-                                                                </span>
-                                                                <span className={`ai-scanner__ana-ou-cell${isBestUnder ? ' ai-scanner__ana-ou-cell--best-under' : ''}`}>
-                                                                    <span className='ai-scanner__ana-ou-bar-wrap'>
+                                                                </div>
+                                                                <div className={`ai-scanner__ana-ou-cell${isBestUnder ? ' ai-scanner__ana-ou-cell--best-under' : ''}`}>
+                                                                    <div className='ai-scanner__ana-ou-bar-wrap'>
                                                                         <span className='ai-scanner__ana-ou-bar ai-scanner__ana-ou-bar--under' style={{ width: `${row.underPct}%` }}/>
-                                                                    </span>
+                                                                    </div>
                                                                     {row.underPct}%
-                                                                </span>
+                                                                </div>
                                                             </div>
                                                         );
                                                     })}
                                                 </div>
-
                                                 <div className={`ai-scanner__ana-recommendation ai-scanner__ana-recommendation--${analysisData.bestOverUnder === 'OVER' ? 'green' : 'red'}`}>
-                                                    <div className='ai-scanner__ana-rec-label'>HIGHEST FREQUENCY</div>
-                                                    <div className='ai-scanner__ana-rec-value'>
-                                                        {analysisData.bestOverUnder === 'OVER' ? '⬆' : '⬇'} {analysisData.bestOverUnder} {analysisData.bestOUThreshold}
-                                                    </div>
-                                                    <div className='ai-scanner__ana-rec-sub'>
-                                                        {analysisData.bestOUPct}% of ticks qualify — digit {analysisData.bestOUThreshold} barrier
-                                                    </div>
+                                                    <div className='ai-scanner__ana-rec-label'>Best Contract</div>
+                                                    <div className='ai-scanner__ana-rec-value'>{analysisData.bestOverUnder} {analysisData.bestOUThreshold}</div>
+                                                    <div className='ai-scanner__ana-rec-sub'>{analysisData.bestOUPct}% win rate on last {analysisData.ticks} ticks</div>
                                                 </div>
                                             </div>
                                         </>
