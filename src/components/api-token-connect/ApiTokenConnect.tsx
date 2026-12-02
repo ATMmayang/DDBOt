@@ -16,13 +16,23 @@ const ACCOUNT_KEY = 'apiTokenAccount';
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 function saveToken(token: string, account: AccountInfo) {
+    const clientAccount = {
+        ...account,
+        token,
+    };
+
     localStorage.setItem(STORAGE_KEY, token);
     localStorage.setItem(ACCOUNT_KEY, JSON.stringify(account));
+    localStorage.setItem('active_loginid', account.loginid);
+    localStorage.setItem('accountsList', JSON.stringify({ [account.loginid]: token }));
+    localStorage.setItem('clientAccounts', JSON.stringify({ [account.loginid]: clientAccount }));
 }
 
 function clearToken() {
     localStorage.removeItem(STORAGE_KEY);
     localStorage.removeItem(ACCOUNT_KEY);
+    localStorage.removeItem('active_loginid');
+    localStorage.removeItem('accountsList');
     localStorage.removeItem('clientAccounts');
 }
 
@@ -100,7 +110,6 @@ const ApiTokenConnect: React.FC = () => {
                     is_virtual: !!acc.is_virtual,
                 };
                 saveToken(t, info);
-                localStorage.setItem('clientAccounts', JSON.stringify({ [acc.loginid]: { token: t } }));
                 setAcc(info);
                 setState('connected');
                 setToken('');
